@@ -97,7 +97,7 @@ export function studiosBand(content) {
             .slice(0, 2)
             .map(
               (img) =>
-                `<div class="media media--landscape">${photo(img, { sizes: '(max-width: 991px) 45vw, 22vw', widths: [1000, 640] })}</div>`,
+                `<div class="media media--landscape">${photo(img, { sizes: '(max-width: 991px) 45vw, 22vw', widths: [1000, 640], aspect: 4 / 3 })}</div>`,
             )
             .join('')}
           <div class="studios-promo__badge">${(band.badge || []).map((b) => `<span>${esc(b)}</span>`).join('')}</div>

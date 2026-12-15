@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import {
   DEFAULT_PROJECT_ROOT,
+  assertRequiredAssets,
   buildMigrationDocs,
   collectAssets,
   createCommitClient,
@@ -214,12 +215,19 @@ test('buildMigrationDocs creates 37 unpublished drafts with deterministic keys',
 
 function assertArrayKeysUnique(value, pathLabel) {
   if (Array.isArray(value)) {
-    const keyed = value.filter((v) => v && typeof v === 'object' && '_key' in v)
-    if (keyed.length === value.length && value.every((v) => v && typeof v === 'object')) {
-      const keys = value.map((v) => v._key)
-      if (keys.every(Boolean)) {
-        assert.equal(new Set(keys).size, keys.length, `duplicate _key in ${pathLabel}`)
-      }
+    const objects = value.filter((v) => v && typeof v === 'object')
+    if (objects.length) {
+      // Sanity requires a non-empty `_key` on every array member that is an
+      // object (blocks, spans, references, nested objects). Arrays of
+      // primitives (tags, address lines, …) are exempt.
+      objects.forEach((v) => {
+        assert.ok(
+          typeof v._key === 'string' && v._key.length > 0,
+          `object array member without _key at ${pathLabel}`,
+        )
+      })
+      const keys = objects.map((v) => v._key)
+      assert.equal(new Set(keys).size, keys.length, `duplicate _key in ${pathLabel}`)
     }
     value.forEach((v, i) => assertArrayKeysUnique(v, `${pathLabel}[${i}]`))
   } else if (value && typeof value === 'object') {
@@ -250,15 +258,22 @@ test('projects carry their own EPK and social film, gated by epk flag', () => {
   assert.ok(coldOpen.epkMedia)
 })
 
-test('references point at published ids while documents are drafts', () => {
+test('references point at published ids as weak refs while documents are drafts', () => {
   const home = docs.find((d) => d._type === 'homepage')
   assert.deepEqual(
     home.featured.projects.map((r) => r._ref),
     ['project-nightshift', 'project-ember', 'project-paper-sky', 'project-golden-hour'],
   )
+  for (const r of home.featured.projects) {
+    assert.equal(r._weak, true)
+    assert.deepEqual(r._strengthenOnPublish, { type: 'project' })
+    assert.ok(r._key)
+  }
   for (const svc of docs.filter((d) => d._type === 'service')) {
     for (const r of svc.featured) {
       assert.match(r._ref, /^project-/)
+      assert.equal(r._weak, true)
+      assert.deepEqual(r._strengthenOnPublish, { type: 'project' })
       assert.ok(docs.some((d) => d._id === `drafts.${r._ref}`), `service references missing project ${r._ref}`)
     }
   }
@@ -327,12 +342,11 @@ test('runMigration dry run writes the report and makes no Sanity calls', async (
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
-test('runMigration --commit uploads assets first and writes only drafts through an injected client', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-commit-'))
-  const reportPath = path.join(dir, 'MIGRATION-REPORT.md')
+function makeFakeClient() {
   const uploads = []
   const writes = []
-  const fakeClient = {
+  const methods = []
+  const client = {
     assets: {
       async upload(type, stream, opts) {
         stream.resume?.()
@@ -343,7 +357,13 @@ test('runMigration --commit uploads assets first and writes only drafts through 
     transaction() {
       const ops = []
       return {
+        createIfNotExists(doc) {
+          methods.push('createIfNotExists')
+          ops.push(doc)
+          return this
+        },
         createOrReplace(doc) {
+          methods.push('createOrReplace')
           ops.push(doc)
           return this
         },
@@ -353,10 +373,19 @@ test('runMigration --commit uploads assets first and writes only drafts through 
       }
     },
   }
+  return { client, uploads, writes, methods }
+}
+
+test('runMigration --commit uploads assets first and creates only missing drafts through an injected client', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-commit-'))
+  const reportPath = path.join(dir, 'MIGRATION-REPORT.md')
+  const { client: fakeClient, uploads, writes, methods } = makeFakeClient()
   const res = await runMigration({ commit: true, client: fakeClient, reportPath, env: {} })
   assert.equal(res.mode, 'commit')
   assert.equal(uploads.length, assetPlan.images.length + assetPlan.files.length)
   assert.equal(writes.length, 37)
+  assert.equal(methods.length, 37)
+  assert.ok(methods.every((m) => m === 'createIfNotExists'), 'default commit must be create-only')
   assert.ok(writes.every((d) => d._id.startsWith('drafts.')))
   // Documents now reference the uploaded fake asset ids (same ids the upload returned).
   const home = writes.find((d) => d._id === 'drafts.homepage')
@@ -372,6 +401,41 @@ test('runMigration --commit uploads assets first and writes only drafts through 
   assert.match(report, /Status: committed/)
   assert.doesNotMatch(report, /Status: dry run/)
   fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('runMigration --commit --overwrite replaces existing drafts when explicitly requested', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-overwrite-'))
+  const reportPath = path.join(dir, 'MIGRATION-REPORT.md')
+  const { client, writes, methods } = makeFakeClient()
+  const res = await runMigration({ commit: true, overwrite: true, client, reportPath, env: {} })
+  assert.equal(res.mode, 'commit')
+  assert.equal(writes.length, 37)
+  assert.equal(methods.length, 37)
+  assert.ok(methods.every((m) => m === 'createOrReplace'), 'overwrite must replace existing drafts')
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('missing video files or posters fail the plan before any upload', () => {
+  const missingVideo = collectAssets({
+    fixture,
+    existsSync: (file) => !String(file).endsWith(`${path.sep}zoom.mp4`),
+  })
+  assert.ok(missingVideo.missing.some((m) => m.kind === 'video' && m.id === 'video:zoom'))
+  assert.throws(
+    () => assertRequiredAssets(missingVideo),
+    /public\/media\/video\/zoom\.mp4 \(video:zoom\).*Nothing was uploaded or written/,
+  )
+  const missingPoster = collectAssets({
+    fixture,
+    existsSync: (file) => !String(file).endsWith(`${path.sep}showreel-poster.jpg`),
+  })
+  assert.ok(missingPoster.missing.some((m) => m.kind === 'poster' && m.id === 'video:showreel:poster'))
+  assert.throws(
+    () => assertRequiredAssets(missingPoster),
+    /public\/media\/video\/showreel-poster\.jpg \(video:showreel:poster\)/,
+  )
+  // Legacy missing photos remain skippable and do not trip the required-media check.
+  assert.doesNotThrow(() => assertRequiredAssets(assetPlan))
 })
 
 test('createCommitClient refuses to run without the required env vars', async () => {

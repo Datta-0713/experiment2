@@ -20,7 +20,7 @@ export function studiosPage(content) {
       </div>
     </div>
     <figure class="studios-hero__media">
-      ${photo(s.hero.image, { sizes: '(max-width: 991px) 100vw, 48vw', widths: [1600, 1000], priority: true })}
+      ${photo(s.hero.image, { sizes: '(max-width: 991px) 100vw, 48vw', widths: [1600, 1000], aspect: 4 / 3, priority: true })}
       <figcaption>${esc(s.hero.badge)}</figcaption>
     </figure>
   </section>
@@ -54,7 +54,7 @@ export function studiosPage(content) {
         ${s.gallery
           .map(
             (g) =>
-              `<figure>${photo(g.image, { sizes: '(max-width: 991px) 80vw, 34vw', widths: [1600, 1000] })}<figcaption>${esc(g.caption)}</figcaption></figure>`,
+              `<figure>${photo(g.image, { sizes: '(max-width: 991px) 80vw, 34vw', widths: [1600, 1000], aspect: 4 / 3 })}<figcaption>${esc(g.caption)}</figcaption></figure>`,
           )
           .join('')}
       </div>
@@ -89,7 +89,7 @@ export function aboutPage(content) {
     <p class="eyebrow">${esc(site.tagline)} ${esc(a.eyebrowSuffix)}</p>
     <h1 class="about-hero__title" id="about-page-title"><span class="hand">${esc(a.titleHand)}</span>${esc(a.title)}</h1>
     <div class="about-hero__grid">
-      <figure class="about-hero__media">${photo(a.image, { sizes: '(max-width: 991px) 100vw, 40vw', widths: [1600, 1000], priority: true })}</figure>
+      <figure class="about-hero__media">${photo(a.image, { sizes: '(max-width: 991px) 100vw, 40vw', widths: [1600, 1000], aspect: 16 / 10, priority: true })}</figure>
       <div>
         <p class="page-intro__lede">${esc(a.lede)}</p>
         <p class="section__note mt-125">${esc(a.intro)}</p>
@@ -121,7 +121,7 @@ export function aboutPage(content) {
         ${a.team
           .map(
             (t) => `<article class="team-card">
-            <div class="team-card__media">${photo(t.image, { sizes: '(max-width: 991px) 44vw, 18vw', widths: [640, 1000] })}</div>
+            <div class="team-card__media">${photo(t.image, { sizes: '(max-width: 991px) 44vw, 18vw', widths: [640, 1000], aspect: 4 / 5 })}</div>
             <h3>${esc(t.name)}</h3>
             <p>${esc(t.role)}</p>
           </article>`,

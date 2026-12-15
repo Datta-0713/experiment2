@@ -10,9 +10,14 @@ export const esc = (s = '') =>
 // — so the URL part is not cut short at the first `)`.
 const INLINE = /(`[^`]+`|\[[^\]]+\]\((?:[^()\s]|\([^()\s]*\))+\)|\*\*[^*]+\*\*|\*[^*]+\*)/g
 
+// Links never carry backslashes or control characters; internal paths are
+// rooted with a single slash and https links keep an explicit scheme.
+const SAFE_HREF =
+  /^(?:\/(?!\/)[^\s\\\p{Cc}]*|#[^\s\\\p{Cc}]*|mailto:[^\s@\\\p{Cc}]+@[^\s@\\\p{Cc}]+|tel:\+?[0-9\s()-]{5,}|https:\/\/[^\s\\\p{Cc}]+)$/iu
+
 export function safeHref(href = '') {
   const value = String(href).trim()
-  if (/^(\/(?!\/)|#|mailto:[^\s@]+@[^\s@]+$|tel:\+?[0-9\s()-]{5,}$|https:\/\/[^\s]+$)/i.test(value)) return value
+  if (SAFE_HREF.test(value)) return value
   return ''
 }
 
@@ -69,7 +74,8 @@ export function portableTextToPlain(blocks = []) {
 const BLOCK_TAGS = { normal: 'p', h2: 'h2', h3: 'h3', blockquote: 'blockquote' }
 
 function renderSpan(child, markDefsByKey) {
-  let html = esc(child.text || '')
+  // Preserve Portable Text line breaks after escaping the text.
+  let html = esc(child.text || '').replace(/\r\n?|\n/g, '<br />')
   const marks = Array.isArray(child.marks) ? child.marks : []
   for (const mark of marks) {
     if (mark === 'strong') html = `<strong>${html}</strong>`
@@ -96,32 +102,51 @@ function renderSpan(child, markDefsByKey) {
 export function renderPortableText(blocks = []) {
   if (!Array.isArray(blocks)) return ''
   const out = []
-  let listTag = null
+  // Each entry is an open list level: { tag: 'ul'|'ol', level, openLi }.
+  const stack = []
   const closeList = () => {
-    if (listTag) {
-      out.push(`</${listTag}>`)
-      listTag = null
-    }
+    const top = stack.pop()
+    if (!top) return
+    if (top.openLi) out.push('</li>')
+    out.push(`</${top.tag}>`)
+  }
+  const closeLists = () => {
+    while (stack.length) closeList()
   }
   for (const block of blocks) {
     if (!block || block._type !== 'block') continue
-    const list = block.listItem === 'number' ? 'ol' : block.listItem === 'bullet' ? 'ul' : null
-    if (list !== listTag) {
-      closeList()
-      if (list) {
-        out.push(`<${list}>`)
-        listTag = list
-      }
-    }
     const markDefs = new Map((block.markDefs || []).map((d) => [d._key, d]))
     const children = (block.children || []).map((child) => renderSpan(child, markDefs)).join('')
-    if (list) {
-      out.push(`<li>${children}</li>`)
-    } else {
+    const list = block.listItem === 'number' ? 'ol' : block.listItem === 'bullet' ? 'ul' : null
+    if (!list) {
+      closeLists()
       const tag = BLOCK_TAGS[block.style] || 'p'
       out.push(`<${tag}>${children}</${tag}>`)
+      continue
     }
+    const rawLevel = Number(block.level)
+    const level = Number.isInteger(rawLevel) && rawLevel >= 1 ? rawLevel : 1
+    // Close lists deeper than this item, then start a new list when the level
+    // or list type changed. Same-level items continue the open list.
+    while (stack.length && stack[stack.length - 1].level > level) closeList()
+    let top = stack[stack.length - 1]
+    if (top && top.level === level && top.tag !== list) {
+      closeList()
+      top = stack[stack.length - 1]
+    }
+    if (top && top.level === level) {
+      if (top.openLi) {
+        out.push('</li>')
+        top.openLi = false
+      }
+    } else {
+      out.push(`<${list}>`)
+      stack.push({ tag: list, level, openLi: false })
+    }
+    const current = stack[stack.length - 1]
+    out.push(`<li>${children}`)
+    current.openLi = true
   }
-  closeList()
+  closeLists()
   return out.join('')
 }

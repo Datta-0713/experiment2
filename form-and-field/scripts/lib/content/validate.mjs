@@ -18,6 +18,12 @@ export const PALETTE_ALLOWLIST = [
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const THEME_KEYS = ['dark', 'light', 'berry', 'studios']
+// Links and site URLs never carry backslashes, whitespace or control
+// characters; internal paths are single-slash rooted and https links keep
+// their explicit scheme.
+const INTERNAL_PATH = /^\/(?!\/)[^\s\\\p{Cc}]*$/u
+const HTTPS_URL = /^https:\/\/[^\s\\\p{Cc}]+$/iu
+const SITE_URL = /^https:\/\/[^\s\\\p{Cc}]+$/iu
 
 export class ContentValidationError extends Error {
   constructor(errors) {
@@ -79,8 +85,8 @@ export function validateContent(content) {
   }
 
   if (!['fixture', 'sanity'].includes(content.source)) err('source', 'must be "fixture" or "sanity"')
-  if (typeof content.siteUrl !== 'string' || !/^https:\/\/[^/\s]+(\/.*)?$/.test(content.siteUrl))
-    err('siteUrl', 'must be an https URL')
+  if (typeof content.siteUrl !== 'string' || !SITE_URL.test(content.siteUrl))
+    err('siteUrl', 'must be an https URL without whitespace, backslashes or control characters')
   if (typeof content.isDemo !== 'boolean') err('isDemo', 'expected boolean')
 
   // Site settings
@@ -104,7 +110,7 @@ export function validateContent(content) {
   if (!Array.isArray(site.socials) || !site.socials.length) err('site.socials', 'expected at least one social link')
   ;(site.socials || []).forEach((s, i) => {
     str(s?.label, `site.socials[${i}].label`)
-    if (!/^https:\/\//.test(s?.href || '')) err(`site.socials[${i}].href`, 'must be an https URL')
+    if (!HTTPS_URL.test(s?.href || '')) err(`site.socials[${i}].href`, 'must be an https URL')
   })
   if (!Array.isArray(site.stats) || !site.stats.length) err('site.stats', 'expected at least one stat')
   ;(site.stats || []).forEach((s, i) => {
@@ -141,7 +147,8 @@ export function validateContent(content) {
   if (!Array.isArray(nav.links) || !nav.links.length) err('navigation.links', 'expected links')
   ;(nav.links || []).forEach((l, i) => {
     str(l?.label, `navigation.links[${i}].label`)
-    if (!/^\//.test(l?.href || '')) err(`navigation.links[${i}].href`, 'must be an internal path starting with /')
+    if (!INTERNAL_PATH.test(l?.href || ''))
+      err(`navigation.links[${i}].href`, 'must be an internal path starting with /')
     if (l?.mega && !['work', 'services'].includes(l.mega))
       err(`navigation.links[${i}].mega`, 'must be work or services')
   })
@@ -152,7 +159,7 @@ export function validateContent(content) {
     if (!Array.isArray(c?.links) || !c.links.length) err(`navigation.footerColumns[${i}].links`, 'expected links')
     ;(c?.links || []).forEach((l, j) => {
       str(l?.label, `navigation.footerColumns[${i}].links[${j}].label`)
-      if (!/^(\/|https:\/\/)/.test(l?.href || ''))
+      if (!INTERNAL_PATH.test(l?.href || '') && !HTTPS_URL.test(l?.href || ''))
         err(`navigation.footerColumns[${i}].links[${j}].href`, 'must be an internal path or https URL')
     })
   })
@@ -269,7 +276,7 @@ export function validateContent(content) {
   str(home.studiosBand?.copy, 'homepage.studiosBand.copy')
   str(home.studiosBand?.ctaLabel, 'homepage.studiosBand.ctaLabel')
   ;(home.studiosBand?.images || []).forEach((img, i) => image(img, `homepage.studiosBand.images[${i}]`))
-  if ((home.studiosBand?.images || []).length < 2) err('homepage.studiosBand.images', 'expected two images')
+  if ((home.studiosBand?.images || []).length !== 2) err('homepage.studiosBand.images', 'expected exactly two images')
   if (!Array.isArray(home.studiosBand?.badge) || !home.studiosBand.badge.length)
     err('homepage.studiosBand.badge', 'expected badge words')
   for (const key of ['hand', 'title', 'note', 'briefLabel', 'servicesLabel'])

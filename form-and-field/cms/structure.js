@@ -1,7 +1,8 @@
 /**
  * Studio desk structure. Singleton pages open their fixed document id; the
- * Projects and Services lists open the collections (creation of other
- * singleton types is disabled via schema.templates in sanity.config.js).
+ * Projects and Services lists open the collections. Creation of singleton
+ * documents is disabled via `document.singletons` and `schema.templates` in
+ * sanity.config.js.
  */
 const singletonItem = (S, type, title) =>
   S.listItem()

@@ -51,7 +51,10 @@ Rules:
   **fails the build loudly**; it never silently falls back to fixture content.
 - A `fixture` build (or `demoBuild` enabled in Site Settings) emits
   `<meta name="robots" content="noindex, nofollow">` on every page and
-  `Disallow: /` in `robots.txt`, and leaves the sitemap empty.
+  `Disallow: /` in `robots.txt`, and leaves the sitemap empty. The migration
+  deliberately creates Site Settings with `demoBuild: true`, so the first
+  Sanity build also stays `noindex` until you turn it off under Site Settings →
+  Launch and publish.
 
 ### Custom domain and TLS
 
@@ -179,12 +182,20 @@ not automated by this repository.
    the migration only.
 4. Run `cd cms && npm install`, preview the Studio with `npm run dev`, then run
    `npm run migrate:commit` to upload media and create the 37 **unpublished
-   drafts** (see `cms/README.md` and `cms/MIGRATION-REPORT.md`). Review and
-   publish them in the Studio. Revoke the write token once migration is done if
-   you do not need it again.
-5. Optional: deploy the Studio with `npm run deploy` (Sanity-hosted) or host
+   drafts** (see `cms/README.md` and `cms/MIGRATION-REPORT.md`). The migration
+   is create-only by default — existing drafts are left untouched; add
+   `-- --overwrite` (`npm run migrate:commit -- --overwrite`) to replace them.
+   Review and publish the drafts in the Studio. References are written as weak
+   references while in draft, so **publish projects and services before the
+   homepage/other documents that reference them**. Revoke the write token once
+   migration is done if you do not need it again.
+5. **Before launch, turn off `demoBuild`:** in the Studio open Site Settings →
+   Launch and switch `demoBuild` to `false`, then publish. The migration writes
+   `demoBuild: true` so the first Sanity build stays `noindex` with an empty
+   sitemap; publishing the switch triggers a rebuild through the webhook.
+6. Optional: deploy the Studio with `npm run deploy` (Sanity-hosted) or host
    it yourself; the public site does not depend on where the Studio runs.
-6. Create the Sanity webhook described above.
+7. Create the Sanity webhook described above.
 
 ### Cloudflare Pages (Free)
 

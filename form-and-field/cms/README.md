@@ -57,8 +57,9 @@ Objects: `videoAsset` (file + poster + label/meta + portrait/autoplay) and
 - **Cross-field checks**: `epkMedia` is only editable and only required when
   `epk` is on; each project needs its own social film; services and homepage
   featured lists require at least one project reference.
-- **Singletons**: fixed document ids; creation templates for them are filtered
-  out in `sanity.config.js`, so they cannot be duplicated from the Studio.
+- **Singletons**: fixed document ids; registered with `document.singletons` in
+  `sanity.config.js` and their creation templates are filtered out with
+  `schema.templates`, so they cannot be duplicated from the Studio.
 - The same boundaries are re-enforced at build time by
   `scripts/lib/content/validate.mjs`; a document that slips past Studio
   validation still fails the site build loudly.
@@ -86,7 +87,8 @@ npm run dev            # Studio at http://localhost:3333
 npm run build          # build the Studio bundle
 npm run deploy         # optional: deploy Studio to sanity.studio
 npm run migrate        # dry run: plan + write MIGRATION-REPORT.md, no network
-npm run migrate:commit # upload assets + create/replace UNPUBLISHED drafts
+npm run migrate:commit # upload assets + create UNPUBLISHED drafts (create-only)
+npm run migrate:commit -- --overwrite  # also replace existing drafts
 npm run migrate:test   # Node test runner: migration tests (offline)
 ```
 
@@ -100,13 +102,28 @@ npm run migrate:test   # Node test runner: migration tests (offline)
 - **Media.** Photos are uploaded from `../public/media/photos/<id>-1600.webp`
   with alt text + photographer credit from `media-credits.json`. Videos and
   posters are uploaded from `../public/media/video/` with the credits in
-  `sources.json` (posters get the Pexels clip description as alt text).
-- **Missing legacy photos** (two stock ids referenced by old project data that
-  were never downloaded) are skipped and listed in the report — no replacement
-  media is invented.
-- **Idempotent.** Re-running `migrate:commit` replaces the same draft ids
-  (`createOrReplace`) and re-uploads identical binaries (Sanity dedupes
-  assets), so it is safe to run again after fixture changes.
+  `sources.json` (posters get the Pexels clip description as alt text). Missing
+  video files or posters are **required media**: the migration throws and stops
+  before anything is uploaded or written.
+- **Missing legacy photos** (two stock ids referenced three times by old
+  project data that were never downloaded) are skipped and listed in the report
+  — no replacement media is invented.
+- **Create-only by default.** `migrate:commit` writes with `createIfNotExists`,
+  so re-running it never overwrites drafts that already exist (and may contain
+  Studio edits). Pass `--overwrite` (run
+  `npm run migrate:commit -- --overwrite`; it needs `--commit`) to replace the
+  same draft ids with `createOrReplace`. Identical binaries are deduped by
+  Sanity on upload, so re-running is safe.
+- **Weak references.** Featured project references point at the published ids
+  (`project-<slug>`) and are written with `_weak: true` and
+  `_strengthenOnPublish`, so drafts can be created on an empty dataset before
+  their targets exist. Publishing a referring document strengthens its
+  references: publish **projects and services first**, then the homepage and
+  any other documents that reference them.
+- **Demo cutover.** The migration writes `demoBuild: true` on Site Settings, so
+  the first Sanity build stays `noindex` with an empty sitemap. Before launch,
+  open Site Settings → **Launch** and turn `demoBuild` off; publishing that
+  change (with the webhook in place) triggers a rebuild.
 - **No silent fallback.** The site build only uses Sanity when
   `CONTENT_SOURCE=sanity`; otherwise it builds from the local fixture data in
   explicit demo/noindex mode. See `../docs/DEPLOYMENT.md`.

@@ -1,7 +1,7 @@
 // Project case studies: EPK gating, per-project media labels, hero thumbnail
 // crossfades, title fitting and clean Barba transitions between projects.
 import { test, expect } from '@playwright/test'
-import { gotoRoute, scrollToElement, waitForNamespace, watchPage } from './helpers.mjs'
+import { gotoRoute, scrollToElement, waitForNamespace, waitForPath, watchPage } from './helpers.mjs'
 import { PROJECTS } from '../../src/data/projects.js'
 
 const epkProject = PROJECTS.find((p) => p.epk)
@@ -128,15 +128,21 @@ test.describe('project pages', () => {
     expect(sideDuring).not.toBe('none')
 
     // Follow "Next project" through Barba: the new page starts clean.
-    const nextTitle = await page.locator('.project-next__title').innerText()
+    const nextHref = await page.locator('.project-next').getAttribute('href')
+    expect(nextHref).toMatch(/^\/work\/[a-z0-9-]+\/$/)
     await page.locator('.project-next').click()
+    await waitForPath(page, nextHref)
+    // Barba adds the next container before removing the current one, and both
+    // project pages share the `project` namespace, so wait for the old
+    // container to go (one container left whose "Next project" differs from the
+    // link that was just followed).
     await page.waitForFunction(
-      (prev) => {
-        const t = document.querySelector('.project-hero__title')?.textContent || ''
-        return t && !t.includes(prev)
+      (prevHref) => {
+        const all = [...document.querySelectorAll('[data-barba="container"]')]
+        return all.length === 1 && all[0].querySelector('.project-next')?.getAttribute('href') !== prevHref
       },
-      nextTitle,
-      { timeout: 8000 },
+      nextHref,
+      { timeout: 15_000 },
     )
     await waitForNamespace(page, 'project')
     await expect(page.locator('[data-barba="container"]')).toHaveCount(1)

@@ -22,11 +22,17 @@ describe('content mode resolution', () => {
     expect(() => resolveContentMode({ CONTENT_SOURCE: 'cms' })).toThrow(/CONTENT_SOURCE must be "fixture" or "sanity"/)
   })
 
-  it('normalises SITE_URL and rejects non-https or path-bearing values', () => {
+  it('normalises SITE_URL and rejects non-https, path-bearing or decorated values', () => {
     expect(resolveSiteUrl({})).toBe(DEFAULT_SITE_URL)
     expect(resolveSiteUrl({ SITE_URL: 'https://studio.example///' })).toBe('https://studio.example')
+    expect(resolveSiteUrl({ SITE_URL: 'https://STUDIO.example' })).toBe('https://studio.example')
     expect(() => resolveSiteUrl({ SITE_URL: 'http://studio.example' })).toThrow(/must be an https origin/)
     expect(() => resolveSiteUrl({ SITE_URL: 'https://studio.example/sub' })).toThrow(/must be an https origin/)
+    expect(() => resolveSiteUrl({ SITE_URL: 'https://studio.example/?q=1' })).toThrow(/must be an https origin/)
+    expect(() => resolveSiteUrl({ SITE_URL: 'https://studio.example/#top' })).toThrow(/must be an https origin/)
+    expect(() => resolveSiteUrl({ SITE_URL: 'https://user:pass@studio.example' })).toThrow(/must be an https origin/)
+    expect(() => resolveSiteUrl({ SITE_URL: 'https://studio.example\\evil' })).toThrow(/must be an https origin/)
+    expect(() => resolveSiteUrl({ SITE_URL: 'https://studio.exa\nmple' })).toThrow(/must be an https origin/)
     expect(() => resolveSiteUrl({ SITE_URL: 'https://' })).toThrow(/must be an https origin/)
   })
 })
@@ -202,6 +208,31 @@ describe('Sanity query + normaliser', () => {
     expect(coldOpen.epk).toBe(true)
     expect(coldOpen.epkMedia.src).toContain('epk.mp4')
     expect(coldOpen.epkMedia.label).toBe('Label epk')
+  })
+
+  it('keeps demoBuild as a raw boolean without coercing missing or malformed values', () => {
+    const contentOf = (site) => normaliseSanityContent({ site }, { siteUrl: 'https://studio.example' })
+    expect(contentOf({ name: 'N', demoBuild: true }).site.demoBuild).toBe(true)
+    expect(contentOf({ name: 'N', demoBuild: false }).site.demoBuild).toBe(false)
+    expect(contentOf({ name: 'N' }).site.demoBuild).toBeUndefined()
+    expect(contentOf({ name: 'N' }).isDemo).toBeUndefined()
+    expect(contentOf({ name: 'N', demoBuild: 'false' }).site.demoBuild).toBeUndefined()
+    expect(contentOf({ name: 'N', demoBuild: 1 }).isDemo).toBeUndefined()
+    expect(contentOf({ name: 'N', demoBuild: true }).isDemo).toBe(true)
+  })
+
+  it('trims navigation and footer hrefs from Sanity', () => {
+    const content = normaliseSanityContent(
+      {
+        navigation: {
+          links: [{ label: 'Work', href: '  /work/  ' }],
+          footerColumns: [{ title: 'Studio', links: [{ label: 'About', href: ' /about/ ' }] }],
+        },
+      },
+      { siteUrl: 'https://studio.example' },
+    )
+    expect(content.navigation.links[0].href).toBe('/work/')
+    expect(content.navigation.footerColumns[0].links[0].href).toBe('/about/')
   })
 
   it('normalises testimonial portraits, team alt text, contact copy and palette lowercasing', () => {

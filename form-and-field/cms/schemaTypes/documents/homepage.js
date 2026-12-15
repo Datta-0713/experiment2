@@ -141,8 +141,9 @@ export const homepage = defineType({
           name: 'images',
           title: 'Images',
           type: 'array',
+          description: 'Exactly two images, shown side by side in the studios promo band.',
           of: [imageMember()],
-          validation: (Rule) => Rule.required().min(2),
+          validation: (Rule) => Rule.required().min(2).max(2).error('Add exactly two images.'),
         }),
         stringListField('badge', {
           title: 'Badge words',

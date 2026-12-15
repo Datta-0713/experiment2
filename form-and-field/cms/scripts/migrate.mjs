@@ -2,8 +2,9 @@
 // Migrates the site's fixture content and local media into Sanity as
 // UNPUBLISHED DRAFTS (`drafts.*`). Nothing is published automatically.
 //
-//   node scripts/migrate.mjs            # dry run: plans everything, writes the report
-//   node scripts/migrate.mjs --commit   # uploads assets + creates/replaces drafts
+//   node scripts/migrate.mjs              # dry run: plans everything, writes the report
+//   node scripts/migrate.mjs --commit     # uploads assets + creates missing drafts
+//   node scripts/migrate.mjs --commit --overwrite  # also replaces existing drafts
 //
 // Commit mode needs SANITY_PROJECT_ID, SANITY_DATASET and SANITY_API_WRITE_TOKEN
 // (the write token is read here only, never by Studio or the site build).
@@ -342,7 +343,17 @@ export function buildMigrationDocs({ fixture, assetIds }) {
       return p
     })
 
-  const reference = (type, slug, key) => ({ _type: 'reference', _key: key, _ref: `${type}-${slug}` })
+  // Drafts may be written to an empty dataset before their targets exist.
+  // Weak references skip Sanity's missing-target check on write; Studio
+  // removes `_weak`/`_strengthenOnPublish` on publish, which then requires the
+  // target to be published first.
+  const reference = (type, slug, key) => ({
+    _type: 'reference',
+    _key: key,
+    _ref: `${type}-${slug}`,
+    _weak: true,
+    _strengthenOnPublish: { type },
+  })
 
   const videoValue = (key, { label, meta, portrait, autoplay, key: fieldKey } = {}) => {
     const v = VIDEOS[key]
@@ -808,7 +819,7 @@ export function renderReport({ mode, docs, assetPlan, skipped, projectRoot = DEF
     lines.push(`| \`${doc._id}\` | ${DOC_TYPE_TITLES[doc._type] || doc._type} | ${String(docLabel(doc)).replace(/\|/g, '\\|')} |`)
   }
   lines.push('')
-  lines.push('All ids carry the `drafts.` prefix. References between documents (featured projects on the homepage and service pages) point at the published ids (`project-<slug>`), so they resolve in Studio’s draft preview and after publishing.')
+  lines.push('All ids carry the `drafts.` prefix. References between documents (featured projects on the homepage and service pages) point at the published ids (`project-<slug>`) and are written as weak references (`_weak: true`, `_strengthenOnPublish`), so drafts save on an empty dataset before their targets are published. Publishing a referring document strengthens its references and therefore needs the target projects to be published first.')
   lines.push('')
 
   lines.push('## Documents per project media')
@@ -866,11 +877,12 @@ export function renderReport({ mode, docs, assetPlan, skipped, projectRoot = DEF
 
   lines.push('## Next steps')
   lines.push('')
-  lines.push('1. Put `SANITY_PROJECT_ID`, `SANITY_DATASET` and a migration-only `SANITY_API_WRITE_TOKEN` in `cms/.env` (or the shell).')
-  lines.push('2. Run `npm run migrate:commit` inside `cms/` (uploads assets, creates/replaces the drafts above).')
-  lines.push('3. Open Sanity Studio (`npm run dev` in `cms/`), review the drafts, fix any content and **Publish**.')
-  lines.push('4. Build the site with `CONTENT_SOURCE=sanity`, `SANITY_PROJECT_ID`, `SANITY_DATASET` and `SITE_URL` on Cloudflare Pages.')
-  lines.push('5. Add the GROQ webhook (published documents only) pointing at the Cloudflare Deploy Hook — see `form-and-field/docs/DEPLOYMENT.md`.')
+  lines.push('1. Put `SANITY_PROJECT_ID`, `SANITY_DATASET` and a migration-only `SANITY_API_WRITE_TOKEN` in `cms/.env` (or the shell). Also set `SANITY_STUDIO_PROJECT_ID` and `SANITY_STUDIO_DATASET` to the same values as `SANITY_PROJECT_ID` and `SANITY_DATASET` — Studio reads only the `SANITY_STUDIO_*` names.')
+  lines.push('2. Run `npm run migrate:commit` inside `cms/` (uploads assets, creates the drafts above). It is create-only: drafts that already exist under the same id are left untouched; re-run with `--overwrite` (`npm run migrate:commit -- --overwrite`) to replace them.')
+  lines.push('3. Open Sanity Studio (`npm run dev` in `cms/`), review the drafts, fix any content and **Publish**. References are weak while in draft, so publish projects and services before publishing the homepage/other documents that reference them.')
+  lines.push('4. **Before launch, turn off Site Settings → Launch → `demoBuild`.** The migration writes `demoBuild: true` so the first Sanity build stays `noindex`; publishing the change to `false` triggers a rebuild through the webhook.')
+  lines.push('5. Build the site with `CONTENT_SOURCE=sanity`, `SANITY_PROJECT_ID`, `SANITY_DATASET` and `SITE_URL` on Cloudflare Pages.')
+  lines.push('6. Add the GROQ webhook (published documents only) pointing at the Cloudflare Deploy Hook — see `form-and-field/docs/DEPLOYMENT.md`.')
   lines.push('')
   lines.push(`_Fixture root: \`${path.basename(projectRoot)}\`._`)
   lines.push('')
@@ -918,13 +930,29 @@ export async function uploadAssets(client, assetPlan, { log = () => {} } = {}) {
   return { images, files }
 }
 
-export async function commitDocs(client, docs, { log = () => {}, batchSize = 10 } = {}) {
+/**
+ * Video files and poster frames are required content: a missing one must stop
+ * the migration (before any upload) instead of silently producing documents
+ * that point at absent assets. Only the legacy missing photo ids are skippable.
+ */
+export function assertRequiredAssets(assetPlan) {
+  const missing = assetPlan.missing.filter((m) => m.kind !== 'photo')
+  if (missing.length) {
+    const list = missing.map((m) => `${m.file} (${m.id})`).join(', ')
+    throw new Error(`Missing required media file(s): ${list}. Nothing was uploaded or written.`)
+  }
+}
+
+export async function commitDocs(client, docs, { log = () => {}, batchSize = 10, overwrite = false } = {}) {
   for (let i = 0; i < docs.length; i += batchSize) {
     const slice = docs.slice(i, i + batchSize)
     const tx = client.transaction()
     for (const doc of slice) {
-      tx.createOrReplace(doc)
-      log(`  draft ${doc._id}`)
+      // Create-only by default so a re-run never silently overwrites edits made
+      // to existing drafts; replacing needs an explicit `--overwrite`.
+      if (overwrite) tx.createOrReplace(doc)
+      else tx.createIfNotExists(doc)
+      log(`  draft ${doc._id}${overwrite ? ' (replace)' : ''}`)
     }
     await tx.commit()
   }
@@ -935,6 +963,7 @@ export async function runMigration({
   cmsRoot = CMS_ROOT,
   env = process.env,
   commit = false,
+  overwrite = false,
   client = null,
   log = () => {},
   writeReport = true,
@@ -942,7 +971,8 @@ export async function runMigration({
 } = {}) {
   const fixture = await loadFixture(root)
   const assetPlan = collectAssets({ fixture, root })
-  const missingIds = new Set(assetPlan.missing.map((m) => m.id))
+  assertRequiredAssets(assetPlan)
+  const missingIds = new Set(assetPlan.missing.filter((m) => m.kind === 'photo').map((m) => m.id))
   if (missingIds.size) {
     log(`Note: ${missingIds.size} referenced photo id(s) have no local file and will be skipped (see report).`)
   }
@@ -956,7 +986,7 @@ export async function runMigration({
 
   const { docs, skipped } = buildMigrationDocs({ fixture, assetIds })
 
-  if (commit) await commitDocs(sanity, docs, { log })
+  if (commit) await commitDocs(sanity, docs, { log, overwrite })
 
   const report = renderReport({ mode: commit ? 'commit' : 'dry-run', docs, assetPlan, skipped, projectRoot: root })
   if (writeReport) {
@@ -968,10 +998,12 @@ export async function runMigration({
 
 /* ---------------------------------------------------------------------- CLI */
 
-const USAGE = `Usage: node scripts/migrate.mjs [--dry-run | --commit]
+const USAGE = `Usage: node scripts/migrate.mjs [--dry-run | --commit] [--overwrite]
 
   (default)   Plan the migration and write cms/MIGRATION-REPORT.md. No network calls.
-  --commit    Upload local media and create/replace UNPUBLISHED drafts in Sanity.
+  --commit    Upload local media and create UNPUBLISHED drafts in Sanity.
+              Existing drafts with the same id are left untouched.
+  --overwrite With --commit: replace existing drafts instead of leaving them as-is.
               Needs SANITY_PROJECT_ID, SANITY_DATASET, SANITY_API_WRITE_TOKEN.
 `
 
@@ -981,12 +1013,14 @@ async function main() {
     process.stdout.write(USAGE)
     return
   }
-  const unknown = args.filter((a) => !['--commit', '--dry-run', '--help', '-h'].includes(a))
+  const unknown = args.filter((a) => !['--commit', '--dry-run', '--overwrite', '--help', '-h'].includes(a))
   if (unknown.length) throw new Error(`Unknown argument(s): ${unknown.join(' ')}\n\n${USAGE}`)
   const commit = args.includes('--commit')
+  const overwrite = args.includes('--overwrite')
   if (commit && args.includes('--dry-run')) throw new Error('Use either --dry-run or --commit, not both.')
+  if (overwrite && !commit) throw new Error('--overwrite only applies with --commit.')
   const env = { ...readDotEnv(path.join(CMS_ROOT, '.env')), ...process.env }
-  const result = await runMigration({ env, commit, log: (line) => console.log(line) })
+  const result = await runMigration({ env, commit, overwrite, log: (line) => console.log(line) })
   console.log('')
   console.log(
     `${result.mode === 'commit' ? 'Committed' : 'Dry run'}: ${result.docs.length} drafts, ${result.assetPlan.images.length} images, ${result.assetPlan.files.length} video files, ${result.skipped.length} skipped photo reference(s).`,

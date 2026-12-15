@@ -161,10 +161,6 @@ if (!hasBarba) {
     },
     transitions: [
       {
-        // `sync` belongs to the transition (Barba reads transition.sync), so
-        // leave/enter are run as one synchronous transition instead of the
-        // default concurrent default/out/in mode.
-        sync: true,
         async leave({ current }) {
           runCleanup()
           resetThemeTween()

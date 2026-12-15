@@ -18,7 +18,7 @@ function megaPanel(content, kind) {
       ${
         featured
           ? `<a class="mega__feature" href="/work/${esc(featured.slug)}/" tabindex="-1" aria-hidden="true">
-        ${photo(featured.cover, { sizes: '300px', widths: [640], alt: '' })}
+        ${photo(featured.cover, { sizes: '300px', widths: [640], alt: '', aspect: 4 / 3 })}
         <span>Featured — ${esc(featured.title)}</span>
       </a>`
           : ''

@@ -3,6 +3,8 @@ import { renderPortableText } from '../lib/rich-text.mjs'
 import { videoPlayer, ctaBlock } from './partials.mjs'
 
 const gClasses = ['g-a', 'g-b', 'g-c', 'g-d', 'g-e']
+// Rendered aspect ratios for the gallery grid classes (see project.css).
+const gAspects = [16 / 10, 3 / 4, 4 / 5, 16 / 9, 21 / 9]
 
 export function projectPage(content, p) {
   const list = content.projects
@@ -17,6 +19,7 @@ export function projectPage(content, p) {
             photo(img, {
               sizes: '(max-width: 991px) 100vw, 60vw',
               widths: [1600, 1000],
+              aspect: 4 / 5,
               priority: i === 0,
               cls: i === 0 ? 'is-active' : '',
             }),
@@ -36,7 +39,7 @@ export function projectPage(content, p) {
                 img,
                 i,
               ) => `<button type="button" data-project-thumb="${i}" aria-pressed="${i === 0}" aria-label="Show image ${i + 1} of ${p.hero.length}">
-              ${photo(img, { sizes: '12vw', widths: [640], alt: '' })}
+              ${photo(img, { sizes: '12vw', widths: [640], alt: '', aspect: 4 / 3 })}
             </button>`,
             )
             .join('')}
@@ -80,7 +83,7 @@ export function projectPage(content, p) {
           ${p.gallery
             .map(
               (img, i) =>
-                `<figure class="${gClasses[i % gClasses.length]}">${photo(img, { sizes: '(max-width: 991px) 90vw, 45vw', widths: [1600, 1000] })}</figure>`,
+                `<figure class="${gClasses[i % gClasses.length]}">${photo(img, { sizes: '(max-width: 991px) 90vw, 45vw', widths: [1600, 1000], aspect: gAspects[i % gAspects.length] })}</figure>`,
             )
             .join('')}
         </div>
@@ -108,7 +111,7 @@ export function projectPage(content, p) {
             <span class="project-next__label">Next project</span>
             <p class="project-next__title">${esc(next.title)}</p>
           </div>
-          <div class="project-next__media">${photo(next.cover, { sizes: '12vw', widths: [640] })}</div>
+          <div class="project-next__media">${photo(next.cover, { sizes: '12vw', widths: [640], aspect: 4 / 3 })}</div>
         </div>
       </div>
     </a>

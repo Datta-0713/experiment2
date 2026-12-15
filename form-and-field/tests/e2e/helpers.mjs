@@ -3,9 +3,12 @@ import { expect } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { resolveSiteUrl } from '../../scripts/lib/content/index.mjs'
 
 export const DIST = path.resolve(fileURLToPath(new URL('../../dist', import.meta.url)))
-export const SITE_URL = 'https://form-and-field.pages.dev'
+// Same resolution/normalisation as the build, so a custom SITE_URL set for
+// `npm run test:e2e` (which builds first with the same env) is honoured.
+export const SITE_URL = resolveSiteUrl(process.env)
 
 export const VIEWPORTS = [
   { name: 'desktop-1440x900', width: 1440, height: 900 },

@@ -20,11 +20,30 @@ export function resolveContentMode(env = process.env) {
 }
 
 export function resolveSiteUrl(env = process.env) {
-  const raw = (env.SITE_URL || DEFAULT_SITE_URL).trim().replace(/\/+$/, '')
-  if (!/^https:\/\/[^/\s]+$/i.test(raw)) {
+  const raw = String(env.SITE_URL || DEFAULT_SITE_URL).trim()
+  const candidate = raw.replace(/\/+$/, '')
+  const fail = () => {
     throw new Error(`SITE_URL must be an https origin without a path (got "${raw}")`)
   }
-  return raw
+  if (!candidate || /[\\\s\p{Cc}]/u.test(candidate)) fail()
+  let url
+  try {
+    url = new URL(candidate)
+  } catch {
+    fail()
+  }
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    (url.pathname && url.pathname !== '/') ||
+    url.origin === 'null'
+  ) {
+    fail()
+  }
+  return url.origin
 }
 
 export async function loadContent({ env = process.env, fetchImpl = fetch } = {}) {

@@ -11,6 +11,7 @@ function hero(content) {
           photo(img, {
             sizes: '(max-width: 991px) 100vw, 50vw',
             widths: [1600, 1000],
+            aspect: 4 / 5,
             priority: i === 0,
             cls: i === 0 ? 'is-active' : '',
           }),
@@ -70,7 +71,7 @@ function serviceCards(services) {
         <span class="svc-card__link">Explore ${icon.arrowNE}</span>
         <span class="svc-card__ghost" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
       </div>
-      <div class="svc-card__media">${photo(s.image, { sizes: '(max-width: 991px) 100vw, 34rem', widths: [1000, 640] })}</div>
+      <div class="svc-card__media">${photo(s.image, { sizes: '(max-width: 991px) 100vw, 34rem', widths: [1000, 640], aspect: 16 / 9 })}</div>
     </a>`,
     )
     .join('')
@@ -120,6 +121,7 @@ function about(content) {
               photo(img, {
                 sizes: '(max-width: 991px) 100vw, 46vw',
                 widths: [1600, 1000],
+                aspect: 1,
                 cls: i === 0 ? 'is-active' : '',
               }),
             )
@@ -133,7 +135,7 @@ function about(content) {
 
 function ftCard(p) {
   return `<a class="ft-card" href="/work/${esc(p.slug)}/" data-ft-card>
-    <div class="ft-card__media">${photo(p.cover, { sizes: '100vw', widths: [1600, 1000] })}</div>
+    <div class="ft-card__media">${photo(p.cover, { sizes: '100vw', widths: [1600, 1000], aspect: 16 / 9 })}</div>
     <span class="ft-card__index">${esc(p.category.replace(/-/g, ' '))} · ${esc(p.year)}</span>
     <div class="ft-card__content">
       <div>
@@ -213,6 +215,7 @@ function why(content) {
                 photo(t.portrait, {
                   sizes: '(max-width: 991px) 40vw, 18rem',
                   widths: [640, 1000],
+                  aspect: 1,
                   cls: i === 0 ? 'is-active' : '',
                 }),
               )

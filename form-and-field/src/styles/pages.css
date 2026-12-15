@@ -578,9 +578,71 @@
   line-height: 1.7;
 }
 
-.doc__body ul {
-  padding-left: 1rem;
+/* Rich-text lists rendered from Portable Text. Scoped to the copy containers
+   (and direct children, so the service deliverables list keeps its own grid)
+   so navigation and UI lists stay marker-free. */
+.about-story__copy > ul,
+.about-story__copy > ol,
+.project-intro__copy > ul,
+.project-intro__copy > ol,
+.service-body__copy > ul:not(.service-deliverables),
+.service-body__copy > ol,
+.doc__body > ul,
+.doc__body > ol {
+  margin-top: 0.9rem;
+  padding-left: 1.35rem;
+}
+
+.about-story__copy > ul,
+.project-intro__copy > ul,
+.service-body__copy > ul:not(.service-deliverables),
+.doc__body > ul {
   list-style: disc;
+}
+
+.about-story__copy > ol,
+.project-intro__copy > ol,
+.service-body__copy > ol,
+.doc__body > ol {
+  list-style: decimal;
+}
+
+.about-story__copy > ul li,
+.about-story__copy > ol li,
+.project-intro__copy > ul li,
+.project-intro__copy > ol li,
+.service-body__copy > ul:not(.service-deliverables) li,
+.service-body__copy > ol li,
+.doc__body > ul li,
+.doc__body > ol li {
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: 1.7;
+}
+
+.about-story__copy > ul li + li,
+.about-story__copy > ol li + li,
+.project-intro__copy > ul li + li,
+.project-intro__copy > ol li + li,
+.service-body__copy > ul:not(.service-deliverables) li + li,
+.service-body__copy > ol li + li,
+.doc__body > ul li + li,
+.doc__body > ol li + li {
+  margin-top: 0.35rem;
+}
+
+.about-story__copy li > ul,
+.about-story__copy li > ol,
+.project-intro__copy li > ul,
+.project-intro__copy li > ol,
+.service-body__copy > ul:not(.service-deliverables) li > ul,
+.service-body__copy > ul:not(.service-deliverables) li > ol,
+.service-body__copy > ol li > ul,
+.service-body__copy > ol li > ol,
+.doc__body li > ul,
+.doc__body li > ol {
+  margin-top: 0.35rem;
+  padding-left: 1.25rem;
 }
 
 .doc__body a {

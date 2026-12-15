@@ -63,7 +63,7 @@ for (const p of projects) {
 pages.push({
   file: 'services/index.html',
   title: 'Services',
-  description: 'Eight production disciplines from key art and unit stills to social campaigns and post.',
+  description: 'Production disciplines from key art and unit stills to social campaigns and post.',
   theme: 'berry',
   namespace: 'services',
   page: 'services',
@@ -162,6 +162,49 @@ for (const page of pages) {
 
 await writeMetaFiles({ content, pages, root })
 
+// Remove route HTML left behind by earlier builds (e.g. a project/service that
+// was renamed or removed in the CMS). Vite treats every index.html it finds as
+// an entry, so stale files would otherwise stay in dist/ and git forever.
+const SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'public',
+  'src',
+  'scripts',
+  'tests',
+  'cms',
+  'docs',
+  'tools',
+  'media-raw-video',
+  'test-results',
+])
+
+async function pruneStaleRoutes(dir, emitted) {
+  let removed = 0
+  let entries
+  try {
+    entries = await fs.readdir(dir, { withFileTypes: true })
+  } catch {
+    return 0
+  }
+  for (const entry of entries) {
+    if (entry.name.startsWith('.') || (entry.isDirectory() && SKIP_DIRS.has(entry.name))) continue
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      removed += await pruneStaleRoutes(full, emitted)
+      const rest = await fs.readdir(full)
+      if (!rest.length) await fs.rmdir(full)
+    } else if (entry.name === 'index.html' && !emitted.has(path.resolve(full))) {
+      await fs.rm(full, { force: true })
+      removed += 1
+    }
+  }
+  return removed
+}
+
+const emitted = new Set(pages.map((page) => path.resolve(root, page.file)))
+const pruned = await pruneStaleRoutes(root, emitted)
+
 console.log(
-  `pages: ${count} (${content.source}${content.isDemo ? ', demo/noindex' : ''}) -> ${path.relative(process.cwd(), root) || '.'}`,
+  `pages: ${count} (${content.source}${content.isDemo ? ', demo/noindex' : ''}) -> ${path.relative(process.cwd(), root) || '.'}${pruned ? ` (pruned ${pruned} stale route${pruned === 1 ? '' : 's'})` : ''}`,
 )

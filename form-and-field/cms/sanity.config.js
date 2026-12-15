@@ -19,6 +19,12 @@ export default defineConfig({
     structureTool({ structure }),
     visionTool({ defaultApiVersion: '2025-02-19' }),
   ],
+  // Fixed-id singletons: registered with Studio's document plugin so editors
+  // cannot create a second document of a singleton type from any "create new"
+  // menu, in addition to the desk structure and template filter below.
+  document: {
+    singletons: SINGLETON_TYPES,
+  },
   schema: {
     types: schemaTypes,
     // Editors create Projects and Services from their list panes. The fixed

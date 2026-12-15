@@ -4,6 +4,8 @@ let openItem = null
 let openTimer = 0
 let closeTimer = 0
 let refreshState = null
+// One-shot guard: focusing a mega trigger after Escape must not reopen it.
+let suppressFocusOpen = null
 
 function megaParts(item) {
   return {
@@ -95,7 +97,13 @@ export function initNav() {
       if (e.pointerType === 'touch') return
       scheduleClose(item)
     })
-    item.addEventListener('focusin', () => openMega(item))
+    item.addEventListener('focusin', () => {
+      if (suppressFocusOpen === item) {
+        suppressFocusOpen = null
+        return
+      }
+      openMega(item)
+    })
     item.addEventListener('focusout', (e) => {
       if (!item.contains(e.relatedTarget)) scheduleClose(item)
     })
@@ -115,7 +123,18 @@ export function initNav() {
   })
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && openItem) closeMega(openItem, true)
+    if (e.key !== 'Escape' || !openItem) return
+    const item = openItem
+    const { trigger, panel } = megaParts(item)
+    const active = document.activeElement
+    const insidePanel = Boolean(panel && active && panel.contains(active))
+    closeMega(item, true)
+    // Keyboard users who close the panel from inside it return to the trigger
+    // without its focusin handler immediately reopening the panel.
+    if (insidePanel && trigger) {
+      suppressFocusOpen = item
+      trigger.focus({ preventScroll: true })
+    }
   })
 
   // Compact logo once the hero wordmark scrolls away. The hero element is
@@ -220,7 +239,19 @@ export function initNav() {
     // Persistent chrome: registered once at boot, not through the per-page
     // cleanup registry (which is cleared on every Barba navigation).
     window.addEventListener('resize', () => {
-      if (window.innerWidth >= 992 && isOpen()) setOpen(false, { restoreFocus: false })
+      if (window.innerWidth < 992 || !isOpen()) return
+      const active = document.activeElement
+      if (active && (menu.contains(active) || active === burger)) {
+        // Move focus to a visible desktop control before the drawer (and the
+        // mobile-only burger) becomes hidden/inert.
+        const candidates = [
+          ...nav.querySelectorAll('.nav__links .nav__link[aria-current]'),
+          ...nav.querySelectorAll('.nav__links .nav__link, .nav__logo'),
+        ]
+        const target = candidates.find((el) => el.getClientRects().length > 0 && !el.hasAttribute('inert'))
+        target?.focus({ preventScroll: true })
+      }
+      setOpen(false, { restoreFocus: false })
     })
   }
 

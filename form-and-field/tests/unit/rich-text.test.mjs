@@ -27,6 +27,10 @@ describe('safeHref', () => {
       'vbscript:msgbox(1)',
       'mailto:not-an-email',
       'https://example.com/has space',
+      '/work\\evil',
+      'https://example.com/path\\evil',
+      '/contact/\u0000',
+      'https://example.com/\u0007',
       '',
       '   ',
       undefined,
@@ -142,6 +146,47 @@ describe('renderPortableText', () => {
     expect(html).toContain('<blockquote><span>Quote</span></blockquote>')
     expect(html).toContain('<ol><li><span>First</span></li></ol>')
     expect(html).not.toContain('<img')
+  })
+
+  it('renders line breaks inside a span as <br /> after escaping', () => {
+    const blocks = [
+      {
+        _type: 'block',
+        style: 'normal',
+        children: [{ _type: 'span', text: 'Line one\nLine <two>\r\nThree', marks: [] }],
+        markDefs: [],
+      },
+    ]
+    const html = renderPortableText(blocks)
+    expect(html).toContain('Line one<br />Line &lt;two&gt;<br />Three')
+    expect(html).not.toContain('\n')
+  })
+
+  it('renders nested lists by level and keeps list nesting well formed', () => {
+    const li = (text, listItem = 'bullet', level) => ({
+      _type: 'block',
+      _key: text,
+      style: 'normal',
+      listItem,
+      ...(level ? { level } : {}),
+      children: [{ _type: 'span', text, marks: [] }],
+      markDefs: [],
+    })
+    const html = renderPortableText([
+      li('One'),
+      li('One A', 'bullet', 2),
+      li('One B', 'number', 2),
+      li('Two'),
+      {
+        _type: 'block',
+        style: 'normal',
+        children: [{ _type: 'span', text: 'After', marks: [] }],
+        markDefs: [],
+      },
+    ])
+    expect(html).toBe(
+      '<ul><li><span>One</span><ul><li><span>One A</span></li></ul><ol><li><span>One B</span></li></ol></li><li><span>Two</span></li></ul><p><span>After</span></p>',
+    )
   })
 
   it('returns an empty string for non-array input', () => {

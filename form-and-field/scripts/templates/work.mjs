@@ -5,7 +5,7 @@ function slide(p, index, total) {
   return `<article class="work-slide" data-cat="${esc(p.category)}" data-slide role="group" aria-roledescription="slide" aria-label="${esc(label)}">
     <a class="work-slide__link" href="/work/${esc(p.slug)}/">
       <div class="work-slide__media">
-        ${photo(p.cover, { sizes: '(max-width: 991px) 76vw, 26vw', widths: [1000, 640] })}
+        ${photo(p.cover, { sizes: '(max-width: 991px) 76vw, 26vw', widths: [1000, 640], aspect: 3 / 4.05 })}
         <div class="work-slide__overlay"><span>${esc(p.client)}</span><p class="work-slide__title">${esc(p.title)}</p></div>
       </div>
       <div class="work-slide__caption">

@@ -339,7 +339,15 @@ export function initWork(scope) {
     const slide = e.target.closest('[data-slide]')
     if (!slide) return
     const idx = slides.indexOf(slide)
-    if (idx >= 0) animateTo(idx)
+    if (idx < 0) return
+    // Browsers scroll a horizontally scrollable stage to reveal a focused
+    // slide; reset that native scroll before animating the carousel transform
+    // so the two positions cannot fight each other.
+    requestAnimationFrame(() => {
+      if (!slides.includes(slide)) return
+      stage.scrollLeft = 0
+      animateTo(idx)
+    })
   }
 
   filterButtons.forEach((btn) =>

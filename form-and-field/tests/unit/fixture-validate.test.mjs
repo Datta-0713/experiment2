@@ -147,6 +147,39 @@ describe('validateContent', () => {
     }, /site\.demoBuild: expected boolean/)
   })
 
+  it('requires exactly two studios band images', () => {
+    expectInvalid((c) => {
+      c.homepage.studiosBand.images.push(c.homepage.studiosBand.images[0])
+    }, /homepage\.studiosBand\.images: expected exactly two images/)
+  })
+
+  it('rejects links with backslashes or control characters', () => {
+    expectInvalid((c) => {
+      c.siteUrl = 'https://studio.example\\evil'
+    }, /siteUrl: must be an https URL/)
+    expectInvalid((c) => {
+      c.siteUrl = 'https://studio.example/\n'
+    }, /siteUrl: must be an https URL/)
+    expectInvalid((c) => {
+      c.site.socials[0].href = 'https://example.com\\evil'
+    }, /site\.socials\[0\]\.href: must be an https URL/)
+    expectInvalid((c) => {
+      c.site.socials[0].href = 'https://example.com/\u0007'
+    }, /site\.socials\[0\]\.href: must be an https URL/)
+    expectInvalid((c) => {
+      c.navigation.links[0].href = '/work\\evil'
+    }, /navigation\.links\[0\]\.href: must be an internal path/)
+    expectInvalid((c) => {
+      c.navigation.links[0].href = '/work/\tevil'
+    }, /navigation\.links\[0\]\.href: must be an internal path/)
+    expectInvalid((c) => {
+      c.navigation.footerColumns[0].links[0].href = '/about\\evil'
+    }, /navigation\.footerColumns\[0\]\.links\[0\]\.href: must be an internal path or https URL/)
+    expectInvalid((c) => {
+      c.navigation.footerColumns[0].links[0].href = 'https://example.com\u0000'
+    }, /navigation\.footerColumns\[0\]\.links\[0\]\.href: must be an internal path or https URL/)
+  })
+
   it('aggregates multiple issues and exposes them on the error', () => {
     const content = fresh()
     content.site.email = 'bad'

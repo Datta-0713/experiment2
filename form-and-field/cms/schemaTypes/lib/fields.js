@@ -24,8 +24,18 @@ export const NAV_VARIANTS = ['dark', 'light', 'studios']
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-export const INTERNAL_PATH_RE = /^\/(?!\/)[^\s]*$/
-export const SAFE_LINK_RE = /^(\/(?!\/)|#|mailto:[^\s@]+@[^\s@]+$|tel:\+?[0-9\s()-]{5,}$|https:\/\/[^\s]+$)/i
+// Internal paths and links never carry backslashes, control characters or
+// whitespace; https links keep their explicit scheme.
+export const INTERNAL_PATH_RE = /^\/(?!\/)[^\s\\\p{Cc}]*$/u
+export const HTTPS_URL_RE = /^https:\/\/[^\s\\\p{Cc}]+$/iu
+export const SAFE_LINK_RE =
+  /^(?:\/(?!\/)[^\s\\\p{Cc}]*|#[^\s\\\p{Cc}]*|mailto:[^\s@\\\p{Cc}]+@[^\s@\\\p{Cc}]+|tel:\+?[0-9\s()-]{5,}|https:\/\/[^\s\\\p{Cc}]+)$/iu
+
+const requiresAsset = (Rule) =>
+  Rule.custom((value) => {
+    if (!value) return true
+    return value.asset?._ref ? true : 'Upload or select an image asset.'
+  })
 
 /**
  * Slug field. Lowercase words separated by single hyphens; when `type` is
@@ -88,7 +98,7 @@ export function imageMember({ altRequired = true, required = true } = {}) {
     type: 'image',
     options: { hotspot: true },
     fields: imageMetaFields({ altRequired }),
-    validation: (Rule) => (required ? Rule.required() : Rule),
+    validation: (Rule) => (required ? requiresAsset(Rule.required()) : Rule),
   })
 }
 
@@ -105,7 +115,7 @@ export function imageField(
     fields: imageMetaFields({ altRequired }),
     ...(group ? { group } : {}),
     ...(description ? { description } : {}),
-    validation: (Rule) => (required ? Rule.required() : Rule),
+    validation: (Rule) => (required ? requiresAsset(Rule.required()) : Rule),
   })
 }
 

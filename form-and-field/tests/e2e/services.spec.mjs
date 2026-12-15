@@ -27,7 +27,9 @@ test.describe('services index (desktop)', () => {
     await page.waitForFunction(
       () => {
         const cs = getComputedStyle(document.querySelector('[data-svc-row]'))
-        return Number(cs.opacity) < 0.95 || (cs.transform !== 'none' && cs.transform !== '')
+        const m = /^matrix\(([^,]+),/.exec(cs.transform)
+        const scaleX = m ? Number(m[1]) : 1
+        return Number(cs.opacity) < 0.9 && scaleX < 0.99
       },
       null,
       { timeout: 4000 },

@@ -159,6 +159,15 @@ function sendHeaders(res, custom, extra = {}) {
   for (const [name, value] of Object.entries(extra)) res.setHeader(name, value)
 }
 
+// Pipe a file to the response and destroy the read stream if the client
+// disconnects early, so the file descriptor is not leaked.
+function pipeFile(res, file, opts) {
+  const stream = fs.createReadStream(file, opts)
+  res.on('close', () => stream.destroy())
+  stream.on('error', () => res.destroy())
+  stream.pipe(res)
+}
+
 async function serveFile(req, res, file, { status = 200, custom, method }) {
   const stat = await statOf(file)
   if (!stat || !stat.isFile()) return false
@@ -191,14 +200,14 @@ async function serveFile(req, res, file, { status = 200, custom, method }) {
       })
       res.writeHead(206)
       if (method === 'HEAD') res.end()
-      else fs.createReadStream(file, { start, end }).pipe(res)
+      else pipeFile(res, file, { start, end })
       return true
     }
   }
   sendHeaders(res, custom, { ...baseHeaders, 'Content-Length': String(stat.size) })
   res.writeHead(status)
   if (method === 'HEAD') res.end()
-  else fs.createReadStream(file).pipe(res)
+  else pipeFile(res, file)
   return true
 }
 

@@ -141,7 +141,9 @@ function normaliseSite(doc) {
     })),
     testimonialNote: text(d.testimonialNote),
     whyIntro: text(d.whyIntro),
-    demoBuild: bool(d.demoBuild),
+    // Keep the raw boolean (or undefined) so validateContent rejects a missing
+    // or malformed launch switch instead of silently coercing it to false.
+    demoBuild: typeof d.demoBuild === 'boolean' ? d.demoBuild : undefined,
     showreel: {
       title: text(showreel.title),
       runtime: text(showreel.runtime),
@@ -155,12 +157,12 @@ function normaliseNavigation(doc) {
   return {
     links: array(d.links).map((l) => ({
       label: text(l?.label),
-      href: text(l?.href),
+      href: text(l?.href).trim(),
       ...(l?.mega ? { mega: l.mega } : {}),
     })),
     footerColumns: array(d.footerColumns).map((c) => ({
       title: text(c?.title),
-      links: array(c?.links).map((l) => ({ label: text(l?.label), href: text(l?.href) })),
+      links: array(c?.links).map((l) => ({ label: text(l?.label), href: text(l?.href).trim() })),
     })),
   }
 }

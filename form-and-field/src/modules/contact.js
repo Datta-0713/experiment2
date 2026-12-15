@@ -25,19 +25,37 @@ export function initContact(scope) {
   const form = scope.querySelector('[data-contact-form]')
   const status = scope.querySelector('[data-form-status]')
 
+  // The status line is shared by the form (validation errors / mailto draft)
+  // and the copy-address buttons. Ownership tokens keep a delayed copy reset
+  // or a slow clipboard promise from overwriting form feedback.
+  let statusOwner = null // 'form' | 'copy' | null
+  let ownerToken = 0
+  let formRevision = 0 // bumped on every submit so pending copy feedback is invalidated
+
+  const claimStatus = (owner) => {
+    statusOwner = owner
+    ownerToken += 1
+    return ownerToken
+  }
+
   scope.querySelectorAll('[data-copy-email]').forEach((btn) => {
     const original = btn.textContent
     let reset = 0
 
-    const done = (ok) => {
+    const done = (ok, revision) => {
       btn.textContent = ok ? 'Copied' : 'Press Ctrl+C'
-      if (status) status.textContent = ok ? DEFAULTS.copyOk : DEFAULTS.copyBlocked
+      let token = 0
+      if (status && revision === formRevision && statusOwner !== 'form') {
+        token = claimStatus('copy')
+        status.classList.remove('is-ok')
+        status.textContent = ok ? DEFAULTS.copyOk : DEFAULTS.copyBlocked
+      }
       window.clearTimeout(reset)
       reset = window.setTimeout(() => {
         btn.textContent = original
-        if (status && status.dataset.fromCopy === 'true') {
+        if (status && statusOwner === 'copy' && ownerToken === token) {
           status.textContent = ''
-          delete status.dataset.fromCopy
+          statusOwner = null
         }
       }, 1800)
     }
@@ -55,14 +73,13 @@ export function initContact(scope) {
     }
 
     listen(btn, 'click', async () => {
-      if (status) {
-        status.dataset.fromCopy = 'true'
-        status.textContent = ''
-      }
+      // If a form message (error or draft link) owns the status, leave it in
+      // place; only the button label reports the copy result.
+      const revision = formRevision
       const value = btn.dataset.copyEmail
       try {
         await navigator.clipboard.writeText(value)
-        done(true)
+        done(true, revision)
       } catch {
         const temp = document.createElement('textarea')
         temp.value = value
@@ -78,7 +95,7 @@ export function initContact(scope) {
         }
         temp.remove()
         if (!ok) selectAddress(value)
-        done(ok)
+        done(ok, revision)
       }
     })
 
@@ -174,8 +191,8 @@ export function initContact(scope) {
 
   const showDraft = (href) => {
     if (!status) return
+    claimStatus('form')
     status.textContent = ''
-    delete status.dataset.fromCopy
     status.classList.add('is-ok')
 
     const text = document.createElement('span')
@@ -192,9 +209,13 @@ export function initContact(scope) {
 
   listen(form, 'submit', (e) => {
     e.preventDefault()
+    // Invalidate any copy feedback that is still pending or showing; form
+    // messages own the status line until the next submission.
+    formRevision += 1
     const invalid = fields.filter((field) => !validate(field))
     if (invalid.length) {
       if (status) {
+        claimStatus('form')
         status.classList.remove('is-ok')
         status.textContent = messages.error
       }
@@ -204,6 +225,7 @@ export function initContact(scope) {
     }
 
     if (status) {
+      claimStatus('form')
       status.classList.remove('is-ok')
       status.textContent = ''
     }

@@ -57,6 +57,9 @@ function widthCandidates(img, requested) {
 /**
  * Responsive <picture> for a normalised image object.
  * `className` styles the <picture> wrapper; `cls` goes on the <img>.
+ * `aspect` is the rendered width/height ratio (number, e.g. `4 / 3`), passed
+ * to the Sanity CDN for every candidate and the fallback so hotspot framing is
+ * applied consistently.
  */
 export function photo(img, opts = {}) {
   if (!img) return ''
@@ -68,6 +71,7 @@ export function photo(img, opts = {}) {
     widths,
     priority = false,
     className = '',
+    aspect,
   } = opts
   const wrapAttr = className ? ` class="${esc(className)}"` : ''
   const imgAttr = cls ? ` class="${esc(cls)}"` : ''
@@ -83,8 +87,8 @@ export function photo(img, opts = {}) {
   if (img.source === 'sanity') {
     const list = widthCandidates(img, widths)
     const fallback = list[list.length - 1]
-    const set = list.map((w) => `${imageUrl(img, w)} ${w}w`).join(', ')
-    return `<picture${wrapAttr}><img${imgAttr} src="${esc(imageUrl(img, fallback))}" srcset="${esc(set)}" sizes="${esc(sizes)}"${dims} alt="${esc(alt)}" ${loadingAttrs}></picture>`
+    const set = list.map((w) => `${imageUrl(img, w, { aspect })} ${w}w`).join(', ')
+    return `<picture${wrapAttr}><img${imgAttr} src="${esc(imageUrl(img, fallback, { aspect }))}" srcset="${esc(set)}" sizes="${esc(sizes)}"${dims} alt="${esc(alt)}" ${loadingAttrs}></picture>`
   }
 
   return `<picture${wrapAttr}><img${imgAttr} src="${esc(img.url || '')}"${dims} alt="${esc(alt)}" ${loadingAttrs}></picture>`
