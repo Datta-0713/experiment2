@@ -1,0 +1,120 @@
+/* Motion utilities and reduced-motion fallbacks */
+html.js .reveal {
+  visibility: hidden;
+}
+
+html.js .reveal.is-in {
+  visibility: visible;
+}
+
+html.reduced-motion .reveal,
+html.no-js .reveal {
+  visibility: visible;
+}
+
+.split-line {
+  display: block;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .hero__media img {
+    transition: opacity 0.01ms linear;
+  }
+
+  .marquee__track {
+    animation: none;
+  }
+}
+
+html.reduced-motion .marquee__track {
+  animation: none;
+}
+
+/* Testimonial portraits use a clip-path reveal with motion; without motion
+   the portrait must never sit behind a circle(0%) clip. */
+html.reduced-motion .quote__portrait,
+html.no-js .quote__portrait {
+  clip-path: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .quote__portrait {
+    clip-path: none;
+  }
+}
+
+html.reduced-motion .hero__media img,
+html.reduced-motion .about__media img,
+html.reduced-motion .project-hero__media img {
+  transition: opacity 0.3s linear;
+  transform: none;
+}
+
+/* Work page scroll lock (desktop carousel) */
+html.work-locked,
+html.work-locked body {
+  overflow: hidden;
+}
+
+/* Service stack without motion: a pinned scrub has no reduced-motion equivalent,
+   so the deck becomes a plain vertical list of cards instead of a sticky stage. */
+@media (prefers-reduced-motion: reduce) {
+  .svc-stack {
+    height: auto;
+  }
+
+  .svc-stack__sticky {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+
+  .svc-stack__stage {
+    display: grid;
+    gap: 1rem;
+    overflow: visible;
+    padding-inline: var(--gutter);
+  }
+
+  .svc-card {
+    position: relative;
+    inset: auto;
+    margin: 0;
+    height: auto;
+    min-height: 20rem;
+    transform: none !important;
+  }
+
+  .svc-stack__progress {
+    display: none;
+  }
+}
+
+/* Utility spacing */
+.mt-1 {
+  margin-top: 0.5rem;
+}
+.mt-2 {
+  margin-top: 1rem;
+}
+.mt-3 {
+  margin-top: 2rem;
+}
+
+/* Additional spacing helpers used by content-driven templates */
+.mt-05 {
+  margin-top: 0.5rem;
+}
+.mt-125 {
+  margin-top: 1.25rem;
+}

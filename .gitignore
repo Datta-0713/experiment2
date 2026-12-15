@@ -1,7 +1,16 @@
 # Dependencies and build output
-/lxl-independent/node_modules/
-/lxl-independent/dist/
-/lxl-independent/.vite/
+/form-and-field/node_modules/
+/form-and-field/dist/
+/form-and-field/.vite/
+/form-and-field/public/sitemap.xml
+/form-and-field/public/robots.txt
+/form-and-field/public/_redirects
+
+# Generated test output
+/form-and-field/test-results/
+/form-and-field/playwright-report/
+/form-and-field/blob-report/
+/form-and-field/coverage/
 
 # Local QA scratch and helper scripts (not part of the deliverable)
 /qa/
@@ -9,7 +18,21 @@
 
 # Logs and raw downloads
 *.log
-media-raw-video/
+/form-and-field/media-raw-video/
+
+# Environment secrets (never commit)
+.env
+.env.*
+!.env.example
+/form-and-field/.env
+/form-and-field/.env.*
+!/form-and-field/.env.example
+/form-and-field/cms/.env
+/form-and-field/cms/.env.*
+!/form-and-field/cms/.env.example
+/form-and-field/cms/node_modules/
+/form-and-field/cms/dist/
+/form-and-field/cms/.sanity/
 
 # OS / editor noise
 .DS_Store
