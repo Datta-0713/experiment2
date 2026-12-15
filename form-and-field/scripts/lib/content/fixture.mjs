@@ -81,7 +81,9 @@ export function buildFixtureContent({ siteUrl }) {
 
   const showreelVideo = fixtureVideo('showreel', { label: 'Studio showreel', meta: 'Sound on' })
 
-  return {
+  // Deep-copy shared data-module values so a caller mutating the returned
+  // content (tests, normalisers) can never leak into the next build.
+  return structuredClone({
     source: 'fixture',
     isDemo: true,
     siteUrl,
@@ -177,5 +179,5 @@ export function buildFixtureContent({ siteUrl }) {
         ]),
       ),
     },
-  }
+  })
 }

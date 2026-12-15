@@ -162,6 +162,7 @@ function sendHeaders(res, custom, extra = {}) {
 // Pipe a file to the response and destroy the read stream if the client
 // disconnects early, so the file descriptor is not leaked.
 function pipeFile(res, file, opts) {
+  if (res.destroyed) return
   const stream = fs.createReadStream(file, opts)
   res.on('close', () => stream.destroy())
   stream.on('error', () => res.destroy())

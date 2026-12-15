@@ -7,6 +7,14 @@ export const srcset = (id, ext, widths) => widths.map((w) => `/media/photos/${id
 
 const DEFAULT_WIDTHS = [1600, 1000, 640]
 
+// Hotspot coordinates are numbers in [0, 1]; keep a valid 0 (zero is a real
+// focal point) and only fall back to the centre when the value is missing or
+// not a finite number.
+function focal(value) {
+  const n = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN
+  return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0.5
+}
+
 /** Sanity image CDN URL: auto=format, fit=max, sensible width; optional focal crop. */
 export function imageUrl(img, targetWidth, { aspect } = {}) {
   if (!img) return ''
@@ -23,8 +31,8 @@ export function imageUrl(img, targetWidth, { aspect } = {}) {
     const w = Math.max(1, Math.min(Math.round(Number(targetWidth) || cap), cap))
     if (aspect && img.hotspot) {
       const h = Math.max(1, Math.round(w / aspect))
-      const fx = Math.min(1, Math.max(0, Number(img.hotspot.x) || 0.5)).toFixed(4)
-      const fy = Math.min(1, Math.max(0, Number(img.hotspot.y) || 0.5)).toFixed(4)
+      const fx = focal(img.hotspot.x).toFixed(4)
+      const fy = focal(img.hotspot.y).toFixed(4)
       return `${base}?auto=format&fit=crop&w=${w}&h=${h}&q=80&crop=focalpoint&fp-x=${fx}&fp-y=${fy}`
     }
     return `${base}?auto=format&fit=max&w=${w}&q=80`

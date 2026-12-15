@@ -12,6 +12,7 @@ describe('safeHref', () => {
     expect(safeHref('/contact/')).toBe('/contact/')
     expect(safeHref('#main')).toBe('#main')
     expect(safeHref('https://example.com/a?b=1')).toBe('https://example.com/a?b=1')
+    expect(safeHref('https://example.com/a?b=1#c')).toBe('https://example.com/a?b=1#c')
     expect(safeHref('mailto:hello@example.com')).toBe('mailto:hello@example.com')
     expect(safeHref('tel:+44 20 7946 0000')).toBe('tel:+44 20 7946 0000')
     expect(safeHref('  /about/  ')).toBe('/about/')
@@ -27,6 +28,8 @@ describe('safeHref', () => {
       'vbscript:msgbox(1)',
       'mailto:not-an-email',
       'https://example.com/has space',
+      'https://?',
+      'https://#',
       '/work\\evil',
       'https://example.com/path\\evil',
       '/contact/\u0000',

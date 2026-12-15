@@ -24,12 +24,28 @@ export const NAV_VARIANTS = ['dark', 'light', 'studios']
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-// Internal paths and links never carry backslashes, control characters or
-// whitespace; https links keep their explicit scheme.
+// Internal paths and local link schemes never carry backslashes, control
+// characters or whitespace (tel numbers may contain spaces); https
+// destinations are validated by parsing them with the URL constructor.
 export const INTERNAL_PATH_RE = /^\/(?!\/)[^\s\\\p{Cc}]*$/u
-export const HTTPS_URL_RE = /^https:\/\/[^\s\\\p{Cc}]+$/iu
-export const SAFE_LINK_RE =
-  /^(?:\/(?!\/)[^\s\\\p{Cc}]*|#[^\s\\\p{Cc}]*|mailto:[^\s@\\\p{Cc}]+@[^\s@\\\p{Cc}]+|tel:\+?[0-9\s()-]{5,}|https:\/\/[^\s\\\p{Cc}]+)$/iu
+const LOCAL_LINK_RE =
+  /^(?:\/(?!\/)[^\s\\\p{Cc}]*|#[^\s\\\p{Cc}]*|mailto:[^\s@\\\p{Cc}]+@[^\s@\\\p{Cc}]+|tel:\+?[0-9\s()-]{5,})$/iu
+
+export function isHttpsUrl(value) {
+  const s = typeof value === 'string' ? value : ''
+  if (!s || /[\s\\\p{Cc}]/u.test(s)) return false
+  try {
+    return new URL(s).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+export function isSafeLink(value) {
+  const s = typeof value === 'string' ? value : ''
+  if (!s) return false
+  return LOCAL_LINK_RE.test(s) || isHttpsUrl(s)
+}
 
 const requiresAsset = (Rule) =>
   Rule.custom((value) => {
@@ -171,7 +187,7 @@ export function richTextField(name, { title = 'Body', required = true, min = 1, 
                   validation: (Rule) =>
                     Rule.required().custom((href) => {
                       const value = String(href || '').trim()
-                      return SAFE_LINK_RE.test(value)
+                      return isSafeLink(value)
                         ? true
                         : 'Use an internal /path, https:// URL, mailto: or tel: link.'
                     }),

@@ -180,6 +180,25 @@ describe('validateContent', () => {
     }, /navigation\.footerColumns\[0\]\.links\[0\]\.href: must be an internal path or https URL/)
   })
 
+  it('rejects malformed https destinations that no URL parser accepts', () => {
+    for (const bad of ['https://?', 'https://#', 'https://']) {
+      expectInvalid((c) => {
+        c.siteUrl = bad
+      }, /siteUrl: must be an https URL/)
+      expectInvalid((c) => {
+        c.site.socials[0].href = bad
+      }, /site\.socials\[0\]\.href: must be an https URL/)
+      expectInvalid((c) => {
+        c.navigation.footerColumns[0].links[0].href = bad
+      }, /navigation\.footerColumns\[0\]\.links\[0\]\.href: must be an internal path or https URL/)
+    }
+    // Valid query strings and fragments still pass.
+    const content = fresh()
+    content.site.socials[0].href = 'https://example.com/a?b=1#c'
+    content.navigation.footerColumns[0].links[0].href = 'https://example.com/a?b=1#c'
+    expect(validateContent(content)).toBe(true)
+  })
+
   it('aggregates multiple issues and exposes them on the error', () => {
     const content = fresh()
     content.site.email = 'bad'

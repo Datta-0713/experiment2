@@ -445,3 +445,33 @@ test('createCommitClient refuses to run without the required env vars', async ()
     /SANITY_API_WRITE_TOKEN/,
   )
 })
+
+test('Studio link validators parse https destinations and reject malformed ones', async () => {
+  const { isHttpsUrl, isSafeLink } = await import('../schemaTypes/lib/fields.js')
+  assert.equal(isHttpsUrl('https://example.com/a?b=1#c'), true)
+  assert.equal(isHttpsUrl('HTTPS://EXAMPLE.COM/a'), true)
+  for (const bad of ['https://?', 'https://#', 'https://', 'http://example.com', 'https://example.com\\evil']) {
+    assert.equal(isHttpsUrl(bad), false, bad)
+  }
+  for (const good of [
+    '/work/',
+    '#top',
+    'mailto:hello@example.com',
+    'tel:+44 20 7946 0000',
+    'https://example.com/a?b=1#c',
+  ]) {
+    assert.equal(isSafeLink(good), true, good)
+  }
+  for (const bad of [
+    'https://?',
+    'https://#',
+    'https://',
+    'http://example.com',
+    'javascript:alert(1)',
+    '/work\\evil',
+    'https://example.com/path\\evil',
+    '/contact/\u0000',
+  ]) {
+    assert.equal(isSafeLink(bad), false, bad)
+  }
+})

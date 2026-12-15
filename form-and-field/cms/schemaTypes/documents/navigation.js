@@ -1,5 +1,5 @@
 import { defineType, defineField, defineArrayMember } from 'sanity'
-import { HTTPS_URL_RE, INTERNAL_PATH_RE, requiredString } from '../lib/fields.js'
+import { INTERNAL_PATH_RE, isHttpsUrl, requiredString } from '../lib/fields.js'
 
 const internalPath = (Rule) =>
   Rule.required().custom((href) => {
@@ -10,7 +10,7 @@ const internalPath = (Rule) =>
 const footerHref = (Rule) =>
   Rule.required().custom((href) => {
     const value = String(href || '').trim()
-    return INTERNAL_PATH_RE.test(value) || HTTPS_URL_RE.test(value)
+    return INTERNAL_PATH_RE.test(value) || isHttpsUrl(value)
       ? true
       : 'Use an internal /path or an https:// URL.'
   })

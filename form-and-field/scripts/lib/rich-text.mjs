@@ -10,15 +10,22 @@ export const esc = (s = '') =>
 // — so the URL part is not cut short at the first `)`.
 const INLINE = /(`[^`]+`|\[[^\]]+\]\((?:[^()\s]|\([^()\s]*\))+\)|\*\*[^*]+\*\*|\*[^*]+\*)/g
 
-// Links never carry backslashes or control characters; internal paths are
-// rooted with a single slash and https links keep an explicit scheme.
-const SAFE_HREF =
-  /^(?:\/(?!\/)[^\s\\\p{Cc}]*|#[^\s\\\p{Cc}]*|mailto:[^\s@\\\p{Cc}]+@[^\s@\\\p{Cc}]+|tel:\+?[0-9\s()-]{5,}|https:\/\/[^\s\\\p{Cc}]+)$/iu
+// Internal paths and local link schemes never carry backslashes, control
+// characters or whitespace (tel numbers may contain spaces); https
+// destinations are parsed with the URL constructor and must use https:.
+const LOCAL_HREF =
+  /^(?:\/(?!\/)[^\s\\\p{Cc}]*|#[^\s\\\p{Cc}]*|mailto:[^\s@\\\p{Cc}]+@[^\s@\\\p{Cc}]+|tel:\+?[0-9\s()-]{5,})$/iu
 
 export function safeHref(href = '') {
-  const value = String(href).trim()
-  if (SAFE_HREF.test(value)) return value
-  return ''
+  const value = String(href ?? '').trim()
+  if (!value) return ''
+  if (LOCAL_HREF.test(value)) return value
+  if (/[\s\\\p{Cc}]/u.test(value)) return ''
+  try {
+    return new URL(value).protocol === 'https:' ? value : ''
+  } catch {
+    return ''
+  }
 }
 
 /**

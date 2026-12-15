@@ -18,12 +18,18 @@ export const PALETTE_ALLOWLIST = [
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const THEME_KEYS = ['dark', 'light', 'berry', 'studios']
-// Links and site URLs never carry backslashes, whitespace or control
-// characters; internal paths are single-slash rooted and https links keep
-// their explicit scheme.
+// Internal paths never carry backslashes, whitespace or control characters;
+// https URLs are validated by parsing them with the URL constructor.
 const INTERNAL_PATH = /^\/(?!\/)[^\s\\\p{Cc}]*$/u
-const HTTPS_URL = /^https:\/\/[^\s\\\p{Cc}]+$/iu
-const SITE_URL = /^https:\/\/[^\s\\\p{Cc}]+$/iu
+
+function isHttpsUrl(value) {
+  if (typeof value !== 'string' || !value || /[\s\\\p{Cc}]/u.test(value)) return false
+  try {
+    return new URL(value).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
 
 export class ContentValidationError extends Error {
   constructor(errors) {
@@ -85,7 +91,7 @@ export function validateContent(content) {
   }
 
   if (!['fixture', 'sanity'].includes(content.source)) err('source', 'must be "fixture" or "sanity"')
-  if (typeof content.siteUrl !== 'string' || !SITE_URL.test(content.siteUrl))
+  if (!isHttpsUrl(content.siteUrl))
     err('siteUrl', 'must be an https URL without whitespace, backslashes or control characters')
   if (typeof content.isDemo !== 'boolean') err('isDemo', 'expected boolean')
 
@@ -110,7 +116,7 @@ export function validateContent(content) {
   if (!Array.isArray(site.socials) || !site.socials.length) err('site.socials', 'expected at least one social link')
   ;(site.socials || []).forEach((s, i) => {
     str(s?.label, `site.socials[${i}].label`)
-    if (!HTTPS_URL.test(s?.href || '')) err(`site.socials[${i}].href`, 'must be an https URL')
+    if (!isHttpsUrl(s?.href)) err(`site.socials[${i}].href`, 'must be an https URL')
   })
   if (!Array.isArray(site.stats) || !site.stats.length) err('site.stats', 'expected at least one stat')
   ;(site.stats || []).forEach((s, i) => {
@@ -159,7 +165,7 @@ export function validateContent(content) {
     if (!Array.isArray(c?.links) || !c.links.length) err(`navigation.footerColumns[${i}].links`, 'expected links')
     ;(c?.links || []).forEach((l, j) => {
       str(l?.label, `navigation.footerColumns[${i}].links[${j}].label`)
-      if (!INTERNAL_PATH.test(l?.href || '') && !HTTPS_URL.test(l?.href || ''))
+      if (!INTERNAL_PATH.test(l?.href || '') && !isHttpsUrl(l?.href))
         err(`navigation.footerColumns[${i}].links[${j}].href`, 'must be an internal path or https URL')
     })
   })
