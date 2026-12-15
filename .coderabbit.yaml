@@ -1,0 +1,44 @@
+# CodeRabbit configuration for the FORM & FIELD repository.
+#
+# CodeRabbit's open-source plan skips pull requests with more than 100 changed
+# files. This branch renames the whole site folder (lxl-independent ->
+# form-and-field) and carries generated HTML pages, optimised media/font
+# derivatives and the fixture content data, so the path filters below scope the
+# review to hand-written source, schemas, config and tests.
+#
+# Excluded from review:
+#   lxl-independent/**                      old paths removed by the rename
+#   form-and-field/public/media|fonts/**    generated media / font derivatives
+#   form-and-field/work|services/**, *.html generated pages (do not hand-edit)
+#   form-and-field/src/data/**              fixture content (migrated to Sanity)
+#   theme-overrides.css                     generated stylesheet
+#   credits / migration report, *.md        docs (reviewed by humans)
+#   lockfiles, dotfiles, .env.example       boilerplate / placeholders
+language: en-US
+reviews:
+  path_filters:
+    - "!lxl-independent/**"
+    - "!form-and-field/public/media/**"
+    - "!form-and-field/public/fonts/**"
+    - "!form-and-field/public/favicon.svg"
+    - "!form-and-field/index.html"
+    - "!form-and-field/404.html"
+    - "!form-and-field/work/**"
+    - "!form-and-field/services/**"
+    - "!form-and-field/about/**"
+    - "!form-and-field/contact/**"
+    - "!form-and-field/privacy/**"
+    - "!form-and-field/studios/**"
+    - "!form-and-field/src/data/**"
+    - "!form-and-field/src/styles/theme-overrides.css"
+    - "!form-and-field/ASSET-CREDITS.md"
+    - "!form-and-field/media-credits.json"
+    - "!form-and-field/cms/MIGRATION-REPORT.md"
+    - "!**/package-lock.json"
+    - "!**/*.md"
+    - "!.coderabbit.yaml"
+    - "!form-and-field/.nvmrc"
+    - "!form-and-field/.prettierrc.json"
+    - "!form-and-field/.prettierignore"
+    - "!form-and-field/.env.example"
+    - "!form-and-field/cms/.env.example"
