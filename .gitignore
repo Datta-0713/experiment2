@@ -1,0 +1,16 @@
+# Dependencies and build output
+/lxl-independent/node_modules/
+/lxl-independent/dist/
+/lxl-independent/.vite/
+
+# Local QA scratch and helper scripts (not part of the deliverable)
+/qa/
+/tools/
+
+# Logs and raw downloads
+*.log
+media-raw-video/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

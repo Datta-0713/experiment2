@@ -1,0 +1,313 @@
+/* Work index — locked, centre-mode draggable carousel */
+.work-page {
+  position: relative;
+  height: 100svh;
+  min-height: 40rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: calc(var(--nav-h) + 0.5rem);
+}
+
+.work-page__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: var(--gutter);
+}
+
+.work-page__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(2.5rem, 7.6vw, 7rem);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+}
+
+.work-page__title .hand {
+  display: block;
+  font-size: 0.38em;
+  margin-bottom: 0.18em;
+}
+
+.work-page__count {
+  text-align: right;
+  font-size: var(--fs-tiny);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.work-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 1.1rem var(--gutter) 0.75rem;
+}
+
+.work-filters button {
+  padding: 0.55em 0.9em;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--muted);
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.work-filters button[aria-pressed='true'] {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+.work-filters button:hover {
+  border-color: var(--fg);
+  color: var(--fg);
+}
+
+.work-filters button[aria-pressed='true']:hover {
+  color: var(--bg);
+}
+
+.work-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.work-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.work-track {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.6vw, 2.75rem);
+  padding-inline: calc(50vw - clamp(7rem, 13vw, 13rem));
+  will-change: transform;
+}
+
+.work-slide {
+  flex: none;
+  width: clamp(14rem, 26vw, 26rem);
+  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+  opacity: 0.32;
+}
+
+.work-slide.is-active {
+  opacity: 1;
+}
+
+.work-slide.is-filtered {
+  display: none;
+}
+
+.work-slide__link {
+  display: block;
+}
+
+.work-slide__media {
+  position: relative;
+  aspect-ratio: 3 / 4.05;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.work-slide__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.02);
+  transition: transform 1s var(--ease);
+}
+
+.work-slide.is-active .work-slide__media img {
+  transform: scale(1);
+}
+
+.work-slide__overlay {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.9rem;
+  background: linear-gradient(to top, rgba(41, 35, 31, 0.85), rgba(41, 35, 31, 0));
+  color: var(--c-cream);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+}
+
+.work-slide.is-active .work-slide__overlay {
+  opacity: 1;
+  transform: none;
+}
+
+.work-slide__overlay span {
+  display: block;
+  font-size: var(--fs-tiny);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(251, 242, 199, 0.7);
+}
+
+.work-slide__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(0.95rem, 1.5vw, 1.3rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  margin-top: 0.25rem;
+}
+
+.work-slide__caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+  opacity: 0.32;
+  transition: opacity 0.55s var(--ease);
+}
+
+.work-slide.is-active .work-slide__caption {
+  opacity: 1;
+}
+
+.work-slide__caption h2 {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.work-slide__caption span {
+  font-size: var(--fs-tiny);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.work-hud {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem var(--gutter) 1rem;
+  font-size: var(--fs-tiny);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.work-hud__bar {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+  position: relative;
+  overflow: hidden;
+}
+
+.work-hud__bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 20%;
+  background: var(--accent);
+  transition: width 0.5s var(--ease), transform 0.5s var(--ease);
+}
+
+.work-hud__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.work-hud__hint svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.work-hud__current {
+  color: var(--fg);
+}
+
+/* mobile: native horizontal scroll */
+@media (max-width: 991px) {
+  .work-page {
+    height: auto;
+    min-height: 0;
+    padding-bottom: 1.5rem;
+  }
+
+  /* the stage stops being a full-height flex region: the rail sizes to its
+     slides so the footer follows straight after instead of a dead gap */
+  .work-stage {
+    flex: 0 0 auto;
+  }
+
+  .work-page__head {
+    align-items: flex-start;
+  }
+
+  .work-filters {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    padding-bottom: 0.5rem;
+  }
+
+  .work-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .work-filters button {
+    flex: none;
+  }
+
+  .work-stage {
+    display: block;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    cursor: auto;
+    padding-block: 1rem;
+    scrollbar-width: none;
+  }
+
+  .work-stage::-webkit-scrollbar {
+    display: none;
+  }
+
+  .work-track {
+    padding-inline: var(--gutter);
+    gap: 0.85rem;
+    transform: none !important;
+  }
+
+  .work-slide {
+    width: 76vw;
+    max-width: 21rem;
+    scroll-snap-align: center;
+    opacity: 1;
+  }
+
+  .work-slide__overlay,
+  .work-slide__caption {
+    opacity: 1;
+    transform: none;
+  }
+
+  .work-hud__hint {
+    display: none;
+  }
+}

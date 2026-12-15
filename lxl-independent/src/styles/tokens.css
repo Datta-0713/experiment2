@@ -1,0 +1,124 @@
+/* ---------------------------------------------------------------------------
+   FORM & FIELD — design tokens
+   Palette is fixed: Deep Ink, Warm Cream, Coral, Berry, Deep Berry, Pale Sky,
+   Studio Blue, Warm White. Every colour in the site resolves through a token.
+--------------------------------------------------------------------------- */
+:root {
+  /* brand palette (raw) */
+  --c-ink: #29231f;
+  --c-cream: #fbf2c7;
+  --c-coral: #f15a37;
+  --c-berry: #741b36;
+  --c-deep-berry: #5e142c;
+  --c-sky: #e3f1f8;
+  --c-blue: #145fe8;
+  --c-white: #fffefa;
+
+  /* semantic theme tokens (overridden per [data-theme]) */
+  --bg: var(--c-ink);
+  --fg: var(--c-cream);
+  --accent: var(--c-coral);
+  --surface: #332c27;
+  --surface-fg: var(--c-cream);
+  --line: rgba(251, 242, 199, 0.16);
+  --muted: rgba(251, 242, 199, 0.62);
+  --nav-fg: var(--c-cream);
+  --selection-bg: var(--c-coral);
+  --selection-fg: var(--c-ink);
+
+  /* type */
+  --font-display: 'Syne', 'Trebuchet MS', sans-serif;
+  --font-body: 'Manrope', 'Segoe UI', sans-serif;
+  --font-hand: 'Kalam', 'Segoe Script', cursive;
+
+  --fs-hero: clamp(1.375rem, 2.262vw, 2.125rem);
+  --fs-display: clamp(1.875rem, 3.81vw, 3.875rem);
+  --fs-accent: clamp(3rem, 7.062vw, 7.375rem);
+  --fs-h2: clamp(1.75rem, 3.2vw, 3.25rem);
+  --fs-h3: clamp(1.375rem, 2.937vw, 2.875rem);
+  --fs-lead: clamp(1.125rem, 1.984vw, 1.875rem);
+  --fs-body: clamp(0.9375rem, 1.2106vw, 1.1875rem);
+  --fs-small: 0.8125rem;
+  --fs-tiny: 0.6875rem;
+
+  --lh-tight: 1;
+  --lh-snug: 1.1;
+  --lh-body: 1.4;
+
+  --tracking-wide: 0.06em;
+  --tracking-tight: -0.02em;
+
+  /* space */
+  --gutter: clamp(0.875rem, 1.32vw, 1.375rem);
+  --gap: clamp(0.75rem, 1.4vw, 1.5rem);
+  --section-y: clamp(3.5rem, 9vh, 8rem);
+  --nav-h: 4.5rem;
+  --r-sm: 3px;
+  --r-md: 6px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  /* motion */
+  --dur: 0.6s;
+  --dur-fast: 0.4s;
+  --ease: cubic-bezier(0.625, 0.05, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: dark;
+}
+
+html[data-theme='dark'] {
+  --bg: var(--c-ink);
+  --fg: var(--c-cream);
+  --accent: var(--c-coral);
+  --surface: #332c27;
+  --surface-fg: var(--c-cream);
+  --line: rgba(251, 242, 199, 0.16);
+  --muted: rgba(251, 242, 199, 0.62);
+  --nav-fg: var(--c-cream);
+  --selection-bg: var(--c-coral);
+  --selection-fg: var(--c-ink);
+  color-scheme: dark;
+}
+
+html[data-theme='light'] {
+  --bg: var(--c-cream);
+  --fg: var(--c-ink);
+  --accent: var(--c-coral);
+  --surface: var(--c-white);
+  --surface-fg: var(--c-ink);
+  --line: rgba(41, 35, 31, 0.16);
+  --muted: rgba(41, 35, 31, 0.66);
+  --nav-fg: var(--c-ink);
+  --selection-bg: var(--c-ink);
+  --selection-fg: var(--c-cream);
+  color-scheme: light;
+}
+
+html[data-theme='berry'] {
+  --bg: var(--c-berry);
+  --fg: var(--c-cream);
+  --accent: var(--c-coral);
+  --surface: var(--c-deep-berry);
+  --surface-fg: var(--c-cream);
+  --line: rgba(251, 242, 199, 0.2);
+  --muted: rgba(251, 242, 199, 0.66);
+  --nav-fg: var(--c-cream);
+  --selection-bg: var(--c-cream);
+  --selection-fg: var(--c-berry);
+  color-scheme: dark;
+}
+
+html[data-theme='studios'] {
+  --bg: var(--c-sky);
+  --fg: var(--c-ink);
+  --accent: var(--c-blue);
+  --surface: var(--c-blue);
+  --surface-fg: var(--c-white);
+  --line: rgba(20, 95, 232, 0.2);
+  --muted: rgba(41, 35, 31, 0.64);
+  --nav-fg: var(--c-blue);
+  --selection-bg: var(--c-blue);
+  --selection-fg: var(--c-white);
+  color-scheme: light;
+}

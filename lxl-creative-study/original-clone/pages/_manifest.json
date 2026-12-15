@@ -1,0 +1,182 @@
+[
+  {
+    "route": "/",
+    "file": "home.html",
+    "bytes": 233471
+  },
+  {
+    "route": "/work",
+    "file": "work.html",
+    "bytes": 134348
+  },
+  {
+    "route": "/services",
+    "file": "services.html",
+    "bytes": 167573
+  },
+  {
+    "route": "/lxl-studios",
+    "file": "lxl-studios.html",
+    "bytes": 178111
+  },
+  {
+    "route": "/about",
+    "file": "about.html",
+    "bytes": 120894
+  },
+  {
+    "route": "/contact",
+    "file": "contact.html",
+    "bytes": 135564
+  },
+  {
+    "route": "/privacy",
+    "file": "privacy.html",
+    "bytes": 117143
+  },
+  {
+    "route": "/service/key-art",
+    "file": "service__key-art.html",
+    "bytes": 195716
+  },
+  {
+    "route": "/service/social-campaigns",
+    "file": "service__social-campaigns.html",
+    "bytes": 152683
+  },
+  {
+    "route": "/service/unit",
+    "file": "service__unit.html",
+    "bytes": 169123
+  },
+  {
+    "route": "/service/epk",
+    "file": "service__epk.html",
+    "bytes": 147265
+  },
+  {
+    "route": "/service/editorial",
+    "file": "service__editorial.html",
+    "bytes": 158456
+  },
+  {
+    "route": "/service/activations",
+    "file": "service__activations.html",
+    "bytes": 121145
+  },
+  {
+    "route": "/service/shoot-production",
+    "file": "service__shoot-production.html",
+    "bytes": 141684
+  },
+  {
+    "route": "/service/creative-direction",
+    "file": "service__creative-direction.html",
+    "bytes": 120465
+  },
+  {
+    "route": "/work/bake-off",
+    "file": "work__bake-off.html",
+    "bytes": 141570
+  },
+  {
+    "route": "/work/beauty-and-the-geek-nl",
+    "file": "work__beauty-and-the-geek-nl.html",
+    "bytes": 133625
+  },
+  {
+    "route": "/work/britains-got-talent",
+    "file": "work__britains-got-talent.html",
+    "bytes": 137865
+  },
+  {
+    "route": "/work/fear",
+    "file": "work__fear.html",
+    "bytes": 140949
+  },
+  {
+    "route": "/work/funny-woman",
+    "file": "work__funny-woman.html",
+    "bytes": 133594
+  },
+  {
+    "route": "/work/hakken-over-de-sloot",
+    "file": "work__hakken-over-de-sloot.html",
+    "bytes": 136211
+  },
+  {
+    "route": "/work/malice",
+    "file": "work__malice.html",
+    "bytes": 143292
+  },
+  {
+    "route": "/work/mary-and-george",
+    "file": "work__mary-and-george.html",
+    "bytes": 136212
+  },
+  {
+    "route": "/work/maxton-hall",
+    "file": "work__maxton-hall.html",
+    "bytes": 134451
+  },
+  {
+    "route": "/work/molly-mae-behind-it-all",
+    "file": "work__molly-mae-behind-it-all.html",
+    "bytes": 136200
+  },
+  {
+    "route": "/work/my-fault-your-fault-london",
+    "file": "work__my-fault-your-fault-london.html",
+    "bytes": 140252
+  },
+  {
+    "route": "/work/passenger",
+    "file": "work__passenger.html",
+    "bytes": 135858
+  },
+  {
+    "route": "/work/rivals",
+    "file": "work__rivals.html",
+    "bytes": 133752
+  },
+  {
+    "route": "/work/sas-rogue-heroes",
+    "file": "work__sas-rogue-heroes.html",
+    "bytes": 135403
+  },
+  {
+    "route": "/work/steal",
+    "file": "work__steal.html",
+    "bytes": 149587
+  },
+  {
+    "route": "/work/the-day-of-the-jackal",
+    "file": "work__the-day-of-the-jackal.html",
+    "bytes": 135569
+  },
+  {
+    "route": "/work/the-death-of-bunny-munro",
+    "file": "work__the-death-of-bunny-munro.html",
+    "bytes": 136751
+  },
+  {
+    "route": "/work/the-grand-tour",
+    "file": "work__the-grand-tour.html",
+    "bytes": 135487
+  },
+  {
+    "route": "/work/the-iris-affair",
+    "file": "work__the-iris-affair.html",
+    "bytes": 135411
+  },
+  {
+    "route": "/work/the-split-barcelona",
+    "file": "work__the-split-barcelona.html",
+    "bytes": 141397
+  },
+  {
+    "route": "/work/the-summit-de",
+    "file": "work__the-summit-de.html",
+    "bytes": 133557
+  }
+]
