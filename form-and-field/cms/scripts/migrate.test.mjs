@@ -450,7 +450,15 @@ test('Studio link validators parse https destinations and reject malformed ones'
   const { isHttpsUrl, isSafeLink } = await import('../schemaTypes/lib/fields.js')
   assert.equal(isHttpsUrl('https://example.com/a?b=1#c'), true)
   assert.equal(isHttpsUrl('HTTPS://EXAMPLE.COM/a'), true)
-  for (const bad of ['https://?', 'https://#', 'https://', 'http://example.com', 'https://example.com\\evil']) {
+  for (const bad of [
+    'https://?',
+    'https://#',
+    'https://',
+    'https:example.com/path',
+    'https:/example.com/path',
+    'http://example.com',
+    'https://example.com\\evil',
+  ]) {
     assert.equal(isHttpsUrl(bad), false, bad)
   }
   for (const good of [
@@ -467,6 +475,8 @@ test('Studio link validators parse https destinations and reject malformed ones'
     'https://#',
     'https://',
     'http://example.com',
+    'https:example.com/path',
+    'https:/example.com/path',
     'javascript:alert(1)',
     '/work\\evil',
     'https://example.com/path\\evil',

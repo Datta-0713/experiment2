@@ -181,7 +181,7 @@ describe('validateContent', () => {
   })
 
   it('rejects malformed https destinations that no URL parser accepts', () => {
-    for (const bad of ['https://?', 'https://#', 'https://']) {
+    for (const bad of ['https://?', 'https://#', 'https://', 'https:example.com/path', 'https:/example.com/path']) {
       expectInvalid((c) => {
         c.siteUrl = bad
       }, /siteUrl: must be an https URL/)

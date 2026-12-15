@@ -23,7 +23,7 @@ const THEME_KEYS = ['dark', 'light', 'berry', 'studios']
 const INTERNAL_PATH = /^\/(?!\/)[^\s\\\p{Cc}]*$/u
 
 function isHttpsUrl(value) {
-  if (typeof value !== 'string' || !value || /[\s\\\p{Cc}]/u.test(value)) return false
+  if (typeof value !== 'string' || !/^https:\/\//i.test(value) || /[\s\\\p{Cc}]/u.test(value)) return false
   try {
     return new URL(value).protocol === 'https:'
   } catch {

@@ -33,7 +33,7 @@ const LOCAL_LINK_RE =
 
 export function isHttpsUrl(value) {
   const s = typeof value === 'string' ? value : ''
-  if (!s || /[\s\\\p{Cc}]/u.test(s)) return false
+  if (!s || !/^https:\/\//i.test(s) || /[\s\\\p{Cc}]/u.test(s)) return false
   try {
     return new URL(s).protocol === 'https:'
   } catch {

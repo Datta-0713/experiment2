@@ -20,7 +20,9 @@ export function safeHref(href = '') {
   const value = String(href ?? '').trim()
   if (!value) return ''
   if (LOCAL_HREF.test(value)) return value
-  if (/[\s\\\p{Cc}]/u.test(value)) return ''
+  // Require the explicit `https://` form: a parseable spelling like
+  // `https:example.com` stays relative to the current page in an href.
+  if (!/^https:\/\//i.test(value) || /[\s\\\p{Cc}]/u.test(value)) return ''
   try {
     return new URL(value).protocol === 'https:' ? value : ''
   } catch {

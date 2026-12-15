@@ -30,6 +30,8 @@ describe('safeHref', () => {
       'https://example.com/has space',
       'https://?',
       'https://#',
+      'https:example.com/path',
+      'https:/example.com/path',
       '/work\\evil',
       'https://example.com/path\\evil',
       '/contact/\u0000',
