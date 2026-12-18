@@ -2,16 +2,25 @@
 
 Inspired from LxL Creative
 
-A site for a fictional creative production studio: 37 real HTML pages, four colour themes, a GSAP-driven scroll and motion layer, a Sanity Studio for editing content, and a static build that deploys to Cloudflare Pages.
+FORM & FIELD is a site I built for a fictional creative production studio. It's 37 real HTML pages, four colour themes, a GSAP scroll and motion layer, a Sanity Studio content model and a static build ready for Cloudflare Pages.
 
-All of the content is made up. Projects, clients, quotes and contact details are demo material, and the contact form only validates in the browser — it doesn't send or store anything. No code, copy, brand assets or media from another studio's site are used here.
+All the content is made up — projects, clients, quotes and contact details are demo material, and the contact form only checks its fields in the browser. It doesn't send or store anything. No code, copy, brand assets or media from another studio's site are used.
 
-## Stack
+## What's in it
 
-| Layer | What we use |
+- **37 real HTML pages**: 7 core pages (home, work, services, studios, about, contact, privacy), 21 case studies from one template, 8 service pages from one template, and a custom `404.html`.
+- **Four themes** that switch per route and per scroll zone, with the colours tweening as you move down the page.
+- **A motion layer** built with GSAP (ScrollTrigger, SplitText, Flip, Draggable, Inertia, Observer, CustomEase), Barba for page transitions and Lenis for smooth scrolling.
+- **An intro loader** on every page: the `form&field` wordmark pops in on a cream plate, then two ribbon layers wipe away. It only plays on a cold open or reload, never on internal navigation.
+- **A Sanity Studio** in `cms/` with schemas for every piece of content, validation, palette-only design tokens and a fixture-to-drafts migration.
+- **Editable content without touching HTML**: the site builds from either local demo data (`fixture`) or published Sanity documents (`sanity`).
+
+## Tech I used
+
+| Layer | Choice |
 | --- | --- |
 | Build | Vite 8, multi-page (`appType: 'mpa'`) |
-| Markup | HTML pages generated at build time from templates and content data |
+| Markup | HTML generated at build time from templates and content data |
 | Styles | Plain CSS with custom properties (no Tailwind) |
 | Scripts | Vanilla ES modules (no React, Next or TypeScript, no backend) |
 | Animation | GSAP 3 with ScrollTrigger, SplitText, Flip, Draggable, Inertia, Observer, CustomEase |
@@ -19,141 +28,95 @@ All of the content is made up. Projects, clients, quotes and contact details are
 | Smooth scroll | Lenis |
 | Fonts | Syne 700/800, Kalam 400/700, Manrope 500/600/700 — self-hosted woff2 |
 | CMS | Sanity Studio v7 in `cms/` (its own package and lockfile) |
-| Hosting | Cloudflare Pages Free, serving the static `dist/` folder |
+| Hosting target | Cloudflare Pages Free, serving the static `dist/` folder |
 
-## Running it
+## Why a multi-page build
 
-You need Node 22 LTS (`.nvmrc` and `package.json#engines` pin `22.x`; newer versions usually work) and npm.
+I didn't want a single-page app doing everything. Every route is generated as a real `.html` file by `scripts/build-pages.mjs` from templates and content data, and Vite treats each one as an entry point. That means pages work without JavaScript, deep links and refreshes just work, and there's no client-side router producing content.
 
-```bash
-npm ci
-npm run dev        # generates all pages, then serves http://127.0.0.1:5180
-```
+The trade-off is that navigation needs a little more thought, so Barba handles page transitions with a two-panel diagonal veil, and every page registers its own cleanup so scroll triggers, listeners and videos are torn down properly between routes.
 
-`npm run dev` runs `npm run pages` first. Any time you edit content data, schemas, templates or build scripts, run it again to rewrite the HTML:
-
-```bash
-npm run pages      # 37 .html files + sitemap/robots/_redirects + theme CSS
-npm run build      # pages + production bundle into dist/
-npm run preview    # serve the built bundle locally
-npm run lint       # ESLint
-npm run format:check
-```
-
-The dev server is pinned to `127.0.0.1:5180` with `strictPort`, so it fails instead of quietly moving to another port.
-
-## How the pages are made
-
-There's no client-side router producing HTML. `scripts/build-pages.mjs` loads the content, validates it and writes one real `.html` file per route into the project root; Vite then treats each file as an entry point.
+## How the project is laid out
 
 ```
 form-and-field/
-├─ *.html / */index.html        37 generated pages (don't edit by hand)
-├─ 404.html                     custom error page (generated)
-├─ vite.config.js               MPA entries, port 5180, strictPort
-├─ eslint.config.mjs, .prettierrc.json, .prettierignore
-├─ .nvmrc, .env.example         Node 22 pin; documented build env
-├─ media-credits.json           per-photo licence record
-├─ ASSET-CREDITS.md             generated by scripts/make-credits.mjs
-├─ docs/
-│  ├─ DEPLOYMENT.md             Cloudflare Pages, env vars, Sanity webhook
-│  └─ SECURITY.md               secrets, CSP/headers, form guidance
+├─ *.html / */index.html        37 generated pages (built, not hand-edited)
+├─ 404.html                     custom error page
 ├─ scripts/
 │  ├─ build-pages.mjs           content → validate → render every route + meta
 │  ├─ build-meta.mjs            sitemap, robots.txt, _redirects, theme overrides
-│  ├─ lib/content/index.mjs     content mode resolution (fixture | sanity)
-│  ├─ lib/content/fixture.mjs   src/data/* → normalised content (isDemo)
-│  ├─ lib/content/sanity.mjs    published-doc GROQ fetch + normalise (CDN URLs)
-│  ├─ lib/content/validate.mjs  shape/palette/link validation
-│  ├─ lib/rich-text.mjs         allowlisted Portable Text → HTML
-│  ├─ lib/markup.mjs            photo()/srcset()/icon helpers
+│  ├─ lib/content/              fixture | sanity loaders + shared validator
+│  ├─ lib/                      rich-text renderer, markup and media helpers
 │  ├─ templates/                shell, home, work, project, services, pages, partials
 │  └─ make-credits.mjs          regenerates ASSET-CREDITS.md
 ├─ src/
 │  ├─ main.js                   boot, Barba, veil, theme zones, module dispatch
-│  ├─ lib/                      gsap setup, cleanup registry, Lenis sync, carousel math
-│  ├─ modules/                  one module per page or behaviour (see table below)
-│  ├─ data/                     demo content: site, homepage, projects, services,
-│  │                            navigation, themes, studios, about, contact, privacy,
-│  │                            media, photo-index
-│  └─ styles/                   tokens, base, layout, components, nav, home, work,
-│                               project, services, pages, motion, fonts,
-│                               theme-overrides (generated)
+│  ├─ lib/                      GSAP setup, cleanup registry, Lenis sync, carousel maths
+│  ├─ modules/                  one file per page or behaviour (table below)
+│  ├─ data/                     demo content: projects, services, homepage, site…
+│  └─ styles/                   tokens, base, layout, components, one file per page…
 ├─ public/
-│  ├─ _headers                  Cloudflare Pages headers + CSP + cache policy
-│  ├─ boot.css                  first-paint styles: theme background + intro loader
+│  ├─ _headers                  Cloudflare Pages headers, CSP and cache policy
+│  ├─ boot.css                  first-paint theme background + intro loader styles
 │  ├─ boot.js                   plain-script recovery for the intro loader
 │  ├─ no-js.css                 hides the loader when JavaScript is off
-│  ├─ fonts/                    self-hosted woff2 (latin)
+│  ├─ fonts/                    self-hosted woff2 (latin subsets)
 │  └─ media/photos|video/       optimised derivatives, posters, sources.json
-└─ cms/                         Sanity Studio v7 (own package.json/lockfile)
-   ├─ sanity.config.js, sanity.cli.js, structure.js
-   ├─ schemaTypes/              documents + objects + field helpers
-   ├─ scripts/migrate.mjs       fixture → unpublished drafts (dry run by default)
-   ├─ README.md, .env.example
+├─ cms/                         Sanity Studio v7 (own package.json)
+├─ docs/                        DEPLOYMENT.md, SECURITY.md
+├─ media-credits.json           per-photo licence record
+├─ ASSET-CREDITS.md             generated credits list
+└─ vite.config.js, eslint/prettier configs, .nvmrc, .env.example
 ```
 
-The 37 routes are 7 core pages (home, work, services, studios, about, contact, privacy), 21 case studies from one template, 8 service pages from one template, and `404.html`.
+## The pages and content
 
-### Content modes (`CONTENT_SOURCE`)
+`scripts/build-pages.mjs` loads the content, validates it and writes one `.html` file per route into the project root. There are two content sources, both normalised to the same shape and checked by `scripts/lib/content/validate.mjs` before anything is written:
 
-The build reads from one of two sources. Both produce the same data shape, and `scripts/lib/content/validate.mjs` checks it before a single page is written. See [`.env.example`](.env.example).
-
-| Mode | When it runs | What happens |
+| Mode | When | What happens |
 | --- | --- | --- |
-| `fixture` (default) | no env var, or `CONTENT_SOURCE=fixture` | Uses `src/data/*` and local media in `public/media/`. Treated as a demo: every page gets `noindex, nofollow`, `robots.txt` disallows everything and the sitemap is empty. |
-| `sanity` | `CONTENT_SOURCE=sanity` | Fetches published Sanity documents at build time through the public query API (`SANITY_PROJECT_ID`, `SANITY_DATASET`, optional `SANITY_API_VERSION`). If credentials are missing, the API is unreachable or validation fails, the build stops with an error. It never falls back to fixture content. Uses Sanity's image CDN (`auto=format`, `fit=max`, hotspots, `srcset` widths) and Sanity-hosted videos. |
+| `fixture` (default) | no env var, or `CONTENT_SOURCE=fixture` | Builds from `src/data/*` and local media in `public/media/`. Treated as a demo: every page gets `noindex, nofollow`, `robots.txt` disallows crawling and the sitemap is empty. |
+| `sanity` | `CONTENT_SOURCE=sanity` | Fetches **published** Sanity documents at build time through the public query API. Uses Sanity's image CDN (`auto=format`, `fit=max`, hotspots, `srcset` widths) and Sanity-hosted video. Missing credentials, an unreachable API or invalid content stops the build with an error — there's no silent fallback to fixture data. |
 
-The site build never needs a write token. `SITE_URL` sets the public HTTPS origin used for canonical, Open Graph, sitemap and robots URLs (default `https://form-and-field.pages.dev`). `site.demoBuild` and fixture mode control `isDemo`, `noindex` and the empty sitemap — only a real Sanity build puts routes into `sitemap.xml`.
+A few decisions behind the content pipeline:
 
-### A few pipeline choices worth knowing
-
-- **No silent fallback.** Both modes go through the same validator. A missing project or dataset, an unreachable API or invalid content stops the build instead of quietly serving demo pages.
-- **Demo protection.** Fixture builds emit `noindex, nofollow` on every page, an empty sitemap and `Disallow: /` in `robots.txt`.
-- **Sanity media.** Images are served from Sanity's CDN with hotspot/crop support and width `srcset`s. Videos and posters live in Sanity assets. Credits are kept in the migration and in the media fields.
-- **Design settings.** Editors can only pick from the nine allowlisted palette tokens. Anything that differs from the defaults is written to `src/styles/theme-overrides.css` at build time, never as inline styles.
+- **No silent fallback.** Both modes go through the same validator, and a broken Sanity setup fails the build loudly instead of quietly serving demo pages.
+- **Demo protection.** Fixture builds emit `noindex, nofollow`, an empty sitemap and `Disallow: /`; only a real Sanity build puts routes into `sitemap.xml`.
+- **Design settings.** Editors can only pick from nine allowlisted palette tokens. Anything that differs from the defaults is written to `src/styles/theme-overrides.css` at build time — never inline styles, because the CSP is strict.
 - **Escaping and rich text.** Templates escape every value. The Portable Text renderer only emits allowlisted blocks and marks, and checks link targets (internal `/…`, `https://`, `mailto:`, `tel:` — no `javascript:` or protocol-relative URLs).
 - **Missing legacy photos.** Two stock ids referenced by old fixture entries were never downloaded. The fixture builder skips them and the migration lists them as skipped; nothing is invented to replace them.
-
-## CMS (`cms/`)
-
-Sanity Studio v7 with schemas for Site Settings, Navigation, Homepage, Projects, Services, About, Studios, Contact, Privacy & Credits, and Design Settings. The Studio has validation, reusable references, allowlisted Portable Text, palette-only design tokens, safe link schemes and conditional EPK fields. It's a separate npm package, so none of it ends up in the public site bundle.
-
-- Studio, schema and migration docs: [`cms/README.md`](cms/README.md)
-- `npm run migrate` builds 37 unpublished `drafts.*` documents, 86 photo images, 5 posters and 5 videos. It's a dry run by default and doesn't touch the network.
-- `npm run migrate:commit` needs `cms/.env` with the project, dataset and a migration-only `SANITY_API_WRITE_TOKEN`. It uploads the assets and creates the drafts, leaving any draft that already exists untouched. Add `-- --overwrite` (`npm run migrate:commit -- --overwrite`) to replace existing drafts. Nothing is published automatically — editors review and publish in the Studio.
 
 ## Modules
 
 | Module | What it handles |
 | --- | --- |
-| `main.js` | Boot, Barba lifecycle (`sync: true` per transition), diagonal veil, page-module dispatch, theme zones, cleanup, scroll reset, active nav, font-ready refresh |
-| `loader.js` | Intro loader: `form&field` wordmark pop, two-layer wipe exit, skip on internal navigation, safety timers |
+| `main.js` | Boot, Barba lifecycle, diagonal veil, page-module dispatch, theme zones, cleanup, scroll reset, active nav, font-ready refresh |
+| `loader.js` | Intro loader: wordmark pop, two-layer wipe exit, skip on internal navigation, safety timers |
 | `theme.js` | Tweens `--bg`/`--fg`/nav colour over 0.6s; watches `[data-theme-to]` zones on scroll |
-| `nav.js` | Hover-intent mega menu (90ms/150ms) plus Enter/Space on a closed trigger; mobile drawer with focus trap, Escape and focus restore, scroll lock; active link; compact/scrim state |
+| `nav.js` | Hover-intent mega menu (90ms/150ms) plus Enter/Space; mobile drawer with focus trap, Escape, focus restore and scroll lock; active link; compact/scrim state |
 | `entrance.js` | Batched `yPercent`/`autoAlpha` reveals; skipped under reduced motion |
-| `home.js` | Hero cycling, service stack scrub, about crossfade, featured stack, testimonials; hero `visibilitychange` listener goes through the cleanup registry |
-| `work.js` | Infinite draggable/scrollable carousel with modular recentring and stale-slide cleanup, filters + `?filter=` deep links, empty state, status text, mobile scroll-snap |
-| `project.js` | Thumbnail-driven hero crossfade, title fitting, scrubbed settle, configurable EPK/social video blocks |
+| `home.js` | Hero cycling, service stack scrub, about crossfade, featured stack, testimonials, stats |
+| `work.js` | Infinite draggable/scrollable carousel with recentring, filters and `?filter=` deep links, empty state, status text, mobile scroll-snap |
+| `project.js` | Thumbnail-driven hero crossfade, title fitting, scrubbed settle, per-project EPK/social video blocks |
 | `services.js` | Service index rows and in-page jump navigation |
 | `gallery.js` | Drag gallery on `scrollLeft` with inertia pointer drag; keyboard rAF scroll tween |
 | `video.js` | Deferred `data-src` loading, play/mute, posters, pause on route cleanup |
-| `lightbox.js` | FLIP showreel dialog, focus trap, Escape + focus restore, scroll lock, `playAttempt` counter so a deliberate pause never triggers muted autoplay |
-| `contact.js` | Local validation, clear "not connected" status, email draft/mailto, clipboard copy with selection fallback and status messages |
+| `lightbox.js` | FLIP showreel dialog, focus trap, Escape + focus restore, scroll lock, autoplay fallback that never overrides a deliberate pause |
+| `contact.js` | Local validation, clear "not connected" status, email draft/mailto, clipboard copy with fallback |
 | `cursor.js`, `magnetic.js` | Custom cursor and subtle magnetic pull (pointer: fine only) |
 
 `nav.js`, `cursor.js` and `lightbox.js` are page chrome, so they bind their document/window listeners once at boot. Everything that belongs to a page goes through `listen()`/`onCleanup()` in `src/lib/context.js` so it can be torn down on navigation.
 
 ## The intro loader
 
-Every page opens on a cream plate with the `form&field` wordmark popping in one letter at a time (the `&` stays coral, like the navbar), then two ribbon layers wipe away to reveal the page. It only plays on a cold arrival or a reload; clicks between pages are marked in `sessionStorage` and skip it.
+Every page opens on a cream plate with the `form&field` wordmark popping in one letter at a time — solid letters, with the `&` staying coral like the navbar — then two ribbon layers wipe away to reveal the page. It plays on a cold arrival or reload; clicks between pages are marked in `sessionStorage` and skip it.
 
-The bits that matter if you change it:
+A few things I made sure of:
 
-- `public/boot.css` loads in `<head>` before the bundled CSS. It paints the right theme background on first paint (so there's no white flash), carries the loader's styles and hides the loader after 8s as a CSS-only failsafe. `public/no-js.css` hides it immediately when scripting is off, and `prefers-reduced-motion` skips it entirely.
-- `public/boot.js` is a tiny plain script, also in `<head>`. It takes the scroll lock and releases the overlay and the lock at 8s even if the module bundle never loads. `loader.js` checks its flag first, so a bundle that starts late doesn't restart the intro.
-- `src/modules/loader.js` waits for fonts (via `main.js` → `loader.play()`), plays the wordmark and wipes out. It has its own 7s safety timer.
-- The scrollbar is hidden on `html`/`body` in `src/styles/base.css`; `scrollbar-width: none` plus the WebKit rule.
+- `public/boot.css` loads in `<head>` before the bundled CSS. It paints the right theme background on first paint (so there's no white flash) and hides the loader after 8s as a CSS-only failsafe. `public/no-js.css` hides it immediately when scripting is off, and `prefers-reduced-motion` skips it entirely.
+- `public/boot.js` is a small plain script that takes the scroll lock and releases the overlay and lock at 8s even if the module bundle fails to load. `loader.js` checks its flag first, so a bundle that starts late doesn't restart the intro.
+- `src/modules/loader.js` waits for fonts before playing, then wipes out. It has its own 7s safety timer.
+- The scrollbar is hidden on `html`/`body` in `src/styles/base.css`.
 
 ## Themes
 
@@ -166,16 +129,16 @@ Four themes, switched per route and per scroll zone. Background, foreground and 
 | `berry` | Berry `#741B36` | Warm Cream | Cream |
 | `studios` | Pale Sky `#E3F1F8` | Deep Ink | Studio Blue `#145FE8` |
 
-Coral `#F15A37` is the accent throughout. Deep Berry `#5E142C` is the berry surface and Warm White `#FFFEFA` the light surface. Colours come from CSS custom properties in `src/styles/tokens.css`. Sanity Design Settings can only pick allowlisted palette tokens, emitted into a generated external stylesheet.
+Coral `#F15A37` is the accent throughout. Deep Berry `#5E142C` is the berry surface and Warm White `#FFFEFA` the light surface. Colours come from CSS custom properties in `src/styles/tokens.css`.
 
 ## Motion and interaction
 
 - **Entrance**: `yPercent 25 → 0` with `autoAlpha 0 → 1`, 0.75s, stagger 0.05, delay 0.15; scroll-triggered in batches.
 - **Easing**: a global `osmo` CustomEase (`cubic-bezier(0.625, 0.05, 0, 1)`), default duration 0.6s, mirrored in the CSS `--ease` and `--dur` tokens.
 - **Transitions**: a two-panel diagonal veil covers the viewport on Barba `leave` and reveals on `enter`; scroll resets between pages; cleanup is registered per page.
-- **Nav**: hover-intent mega menu (90ms open / 150ms close) and Enter/Space opening; mobile drawer with focus trap, Escape, focus restore and scroll lock. Inner pages get a feathered scrim behind the nav, while home keeps a bare nav over its theme zones.
+- **Nav**: hover-intent mega menu (90ms open / 150ms close) and Enter/Space opening; mobile drawer with focus trap, Escape, focus restore and scroll lock. Inner pages get a feathered scrim behind the nav; home keeps a bare nav over its theme zones.
 - **Home**: hero images cycle about every 1.5s; the service stack is pinned and scrubbed; featured project cards scale as earlier ones pass; testimonials autoplay every 5s with a circular portrait reveal and SplitText quotes; stats count up.
-- **Work**: desktop has a locked draggable infinite rail with inertia and modular recentring; filter buttons and `?filter=` deep links work; keyboard arrows are supported; the rail is cloned three times with only the middle copy accessible. Mobile uses native scroll-snap with one copy.
+- **Work**: desktop has a locked draggable infinite rail with inertia and modular recentring; filters and `?filter=` deep links work; arrow keys move between slides; the rail is cloned three times with only the middle copy accessible. Mobile uses native scroll-snap with one copy.
 - **Project**: EPK and social clips are configured per project (the EPK section only appears when `epk: true`), with thumbnail crossfades, title fitting and a pinned zoom.
 - **Studios**: pointer-drag gallery on `scrollLeft`, plus keyboard scrolling.
 - **Showreel**: FLIP lightbox from the nav button to a centred frame, with focus trap, Escape close and focus restore, scroll lock, and click-to-toggle playback. If autoplay is rejected it falls back to muted playback, but never overrides a deliberate pause.
@@ -185,11 +148,11 @@ Coral `#F15A37` is the accent throughout. Deep Berry `#5E142C` is the berry surf
 
 Semantic landmarks, one `h1` per page, skip link, visible focus rings, labelled controls, `aria-expanded`/`aria-pressed`/`aria-current`, `role="alert"` field errors, live status messages, alt text on every photograph, and keyboard support for the nav, mega menu, mobile drawer, work carousel, filters, testimonials, galleries and the lightbox.
 
-## Media, fonts and credits
+## Photos, fonts and credits
 
 Photographs and clips come from Pexels and were downloaded and optimised locally: 86 photographs from 71 photographers at 1600 / 1000 / 640 px in AVIF and WebP, and 5 clips re-encoded to H.264 at 1600px wide with poster frames. Sources, authors and licences are listed in **[ASSET-CREDITS.md](ASSET-CREDITS.md)**, generated from `media-credits.json` and `public/media/video/sources.json` by `node scripts/make-credits.mjs`.
 
-- **Photographs and video**: Pexels, under the [Pexels licence](https://www.pexels.com/license/) — free for commercial use, no attribution required, no reselling the unmodified files as stock. We credit them anyway so each file can be traced.
+- **Photographs and video**: Pexels, under the [Pexels licence](https://www.pexels.com/license/) — free for commercial use, no attribution required, no reselling the unmodified files as stock. I credit them anyway so each file can be traced.
 - **Fonts**: Syne, Manrope and Kalam from Google Fonts, all under the [SIL Open Font License 1.1](https://openfontlicense.org/). The `.woff2` files in `public/fonts` are the latin subsets, self-hosted so the site makes no third-party requests at runtime in fixture mode. In Sanity mode, images and videos come from `cdn.sanity.io`.
 
 ## What's simulated on purpose
@@ -199,20 +162,49 @@ Photographs and clips come from Pexels and were downloaded and optimised locally
 - **Projects, clients, studio address, phone, socials** — fictional demo content.
 - **Showreel and studio clips** — Pexels stock footage, not a real studio reel.
 
-## Notes and limitations
+## Things worth knowing
 
 - **Hero wordmark** is sized by dividing the available width by the measured Syne 800 advance width for `form&field` (7.69em). Re-measure it if the display font changes.
 - **Project titles** are fitted in JS by measuring overflow once per resize, because case-study names vary a lot in width.
 - **Work rail** clones slides three times on desktop and once on mobile, so the DOM differs by breakpoint on purpose.
 - **Two background clips have no audio and stay muted** (they're decorative). The showreel is the only clip with sound and only plays in the lightbox.
 - **Breakpoints**: 992px (tablet — two-column layouts collapse, the drag carousel becomes native scroll) and 768px (phone — the hero stacks vertically, the service card moves its still behind the copy, the footer pairs its columns).
-- **No analytics, cookie banner or consent flow.** The privacy page describes what actually happens: no cookies, no tracking, no third-party requests in fixture mode. Adding analytics would need a privacy update and a CSP change first.
+- **No analytics, cookie banner or consent flow.** The privacy page describes what actually happens: no cookies, no tracking, no third-party requests in fixture mode.
 - **No backend or form endpoint.** Static hosting only.
 - **Real launch content is still pending.** Fixture content is demo-labelled and `noindex`. Replace the contact email, domain, studio details, project and service copy and privacy text before launch.
-- **CMS dependency advisories.** `cms/` has 17 transitive advisories in Sanity CLI/Studio tooling (details in `docs/SECURITY.md`). Don't force-fix them; that downgrades Sanity to v6.
-- If Vite serves stale CSS after a big style edit, stop the server, delete `node_modules/.vite` and start again. The module graph caches inlined CSS.
+- **CMS dependency advisories.** `cms/` has 17 transitive advisories in Sanity CLI/Studio tooling (details in `docs/SECURITY.md`). I haven't force-fixed them because that downgrades Sanity to v6; the CMS isn't part of the deployed site anyway.
+- If Vite serves stale CSS after a big style edit, stop the server, delete `node_modules/.vite` and start again — the module graph caches inlined CSS.
 
-## Hosting and security
+## Running it locally
 
-- **Deployment** — Cloudflare Pages Free, repository root, build `npm run build`, output `dist`, Node 22 (`NODE_VERSION=22`), `_headers`, generated `_redirects`, custom 404, and the Sanity published-only webhook → Cloudflare Deploy Hook setup are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). The Cloudflare and Sanity accounts are owner-created; this repo holds no credentials and doesn't deploy itself.
+Node 22 LTS (`.nvmrc` and `package.json#engines` pin `22.x`) and npm.
+
+```bash
+npm ci
+npm run dev            # generates all pages, then serves http://127.0.0.1:5180
+npm run build          # production build into dist/
+npm run preview        # serve the built bundle locally
+npm run lint           # ESLint
+npm run format:check
+```
+
+The dev server is pinned to `127.0.0.1:5180` with `strictPort`, so it fails instead of quietly moving to another port.
+
+```bash
+# real content from Sanity (read-only env; see .env.example)
+CONTENT_SOURCE=sanity SANITY_PROJECT_ID=… SANITY_DATASET=production npm run build
+```
+
+## Sanity Studio (`cms/`)
+
+Sanity Studio v7 with schemas for Site Settings, Navigation, Homepage, Projects, Services, About, Studios, Contact, Privacy & Credits, and Design Settings. The Studio has validation, reusable references, allowlisted Portable Text, palette-only design tokens, safe link schemes and conditional EPK fields. It's a separate npm package, so none of it ends up in the public site bundle.
+
+- Studio, schema and migration docs: [`cms/README.md`](cms/README.md)
+- `npm run migrate` builds 37 unpublished `drafts.*` documents, 86 photo images, 5 posters and 5 videos. Dry run by default, no network.
+- `npm run migrate:commit` needs `cms/.env` with the project, dataset and a migration-only `SANITY_API_WRITE_TOKEN`. It uploads assets and creates the drafts, leaving existing drafts untouched; add `-- --overwrite` to replace them. Nothing is published automatically — I review and publish in the Studio.
+- The account setup and migrate steps are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
+## Deployment and security
+
+- **Deployment** — built for Cloudflare Pages Free: repository root, build `npm run build`, output `dist`, Node 22 (`NODE_VERSION=22`), `_headers`, generated `_redirects`, custom 404, and a Sanity published-only webhook → Cloudflare Deploy Hook. The full walkthrough is in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 - **Security** — [`docs/SECURITY.md`](docs/SECURITY.md) covers secrets handling, the strict CSP (`style-src 'self'`, no inline styles or scripts), HSTS and hardening headers, the contact form, what to do before wiring a real endpoint, and dependency-audit status (site: 0; `cms/`: 17 transitive advisories in Sanity tooling, not deployed with the site).
