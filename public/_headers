@@ -1,0 +1,42 @@
+# Cloudflare Pages headers for FORM & FIELD.
+# Docs: https://developers.cloudflare.com/pages/configuration/headers/
+#
+# Every response is same-origin only: no inline scripts, no inline styles and
+# no third-party requests except Sanity's image/file CDN when the build runs
+# with CONTENT_SOURCE=sanity.
+#
+# Rules are applied in file order. Cloudflare joins repeated headers with a
+# comma, so the narrower rules below DETACH `Cache-Control` (`! Cache-Control`)
+# before setting their own value — otherwise the immutable and revalidate
+# directives would be concatenated.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.sanity.io; media-src 'self' https://cdn.sanity.io; font-src 'self'; connect-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), autoplay=(self), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(self), publickey-credentials-get=(), screen-wake-lock=(), sync-xhr=(), usb=(), xr-spatial-tracking=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Hashed Vite bundles: safe to cache forever.
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Self-hosted fonts are versioned by filename.
+/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Local media derivatives (photos, videos, posters). Filenames are stable per
+# asset; a new asset gets a new filename, so long caching is safe.
+/media/*
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/favicon.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=86400

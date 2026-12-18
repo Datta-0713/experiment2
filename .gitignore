@@ -1,0 +1,33 @@
+# Dependencies and build output
+node_modules/
+dist/
+.vite/
+public/sitemap.xml
+public/robots.txt
+public/_redirects
+
+# Test / QA output
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# Logs and raw downloads
+*.log
+media-raw-video/
+
+# Environment secrets (never commit)
+.env
+.env.*
+!.env.example
+cms/.env
+cms/.env.*
+!cms/.env.example
+cms/node_modules/
+cms/dist/
+cms/.sanity/
+cms/MIGRATION-REPORT.md
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

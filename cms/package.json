@@ -1,0 +1,23 @@
+{
+  "name": "form-and-field-cms",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sanity Studio schemas and migration tooling for FORM & FIELD (isolated from the site build)",
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "start": "sanity start",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "migrate": "node scripts/migrate.mjs",
+    "migrate:commit": "node scripts/migrate.mjs --commit"
+  },
+  "dependencies": {
+    "@sanity/client": "^8.18.0",
+    "@sanity/vision": "^7.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.0.0",
+    "styled-components": "^6.7.0"
+  }
+}

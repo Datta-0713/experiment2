@@ -1,0 +1,3 @@
+# Normalise line endings in the working tree so Prettier's default `lf` endOfLine
+# matches on Windows checkouts as well as Linux CI.
+* text=auto eol=lf
