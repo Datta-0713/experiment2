@@ -11,17 +11,6 @@ export const PHOTOS = {
       url: 'https://www.pexels.com/photo/photo-of-concert-band-during-night-time-167605/',
     },
   },
-  374068: {
-    w: 1600,
-    h: 900,
-    ratio: 0.5625,
-    widths: [1600, 1000, 640],
-    alt: 'A woman painting on an easel in a warmly lit art studio, expressing creativity.',
-    credit: {
-      name: 'Burst',
-      url: 'https://www.pexels.com/photo/photo-of-woman-painting-in-brown-wooden-easel-374068/',
-    },
-  },
   987577: {
     w: 1600,
     h: 2406,
@@ -107,14 +96,6 @@ export const PHOTOS = {
     widths: [1600, 1000, 640],
     alt: 'Stylish woman posing in a modern studio with fashion lighting.',
     credit: { name: 'Esmeralda Segura', url: 'https://www.pexels.com/photo/chic-woman-in-a-studio-shoot-6520929/' },
-  },
-  6593353: {
-    w: 1600,
-    h: 1068,
-    ratio: 0.6675,
-    widths: [1600, 1000, 640],
-    alt: 'Tattoo artist creating designs in a well-lit modern studio with framed art and ring light.',
-    credit: { name: 'Pavel Danilyuk', url: 'https://www.pexels.com/photo/a-man-drawing-on-white-paper-6593353/' },
   },
   7081216: {
     w: 1600,
@@ -671,17 +652,6 @@ export const PHOTOS = {
       url: 'https://www.pexels.com/photo/stylish-woman-in-studio-with-red-lighting-33714925/',
     },
   },
-  33989158: {
-    w: 1600,
-    h: 1067,
-    ratio: 0.6669,
-    widths: [1600, 1000, 640],
-    alt: 'Warm-lit sewing station featuring a sewing machine, ideal for creative projects in a home studio.',
-    credit: {
-      name: 'Muhammed Hanefi',
-      url: 'https://www.pexels.com/photo/cozy-sewing-station-with-sewing-machine-33989158/',
-    },
-  },
   34105302: {
     w: 1600,
     h: 2400,
@@ -787,17 +757,6 @@ export const PHOTOS = {
     credit: {
       name: 'Josue Velasquez',
       url: 'https://www.pexels.com/photo/elegant-black-and-white-ballet-portrait-37728299/',
-    },
-  },
-  37796905: {
-    w: 1600,
-    h: 2844,
-    ratio: 1.7775,
-    widths: [1600, 1000, 640],
-    alt: 'Intense portrait of a teenager with curly hair in moody lighting, evoking a sense of drama.',
-    credit: {
-      name: 'Rapty',
-      url: 'https://www.pexels.com/photo/portrait-of-a-teenager-in-dramatic-lighting-37796905/',
     },
   },
   37945790: {

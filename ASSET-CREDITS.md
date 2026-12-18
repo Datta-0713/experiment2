@@ -6,7 +6,7 @@ use, no attribution required, no resale of the unmodified file as stock. Credits
 are recorded here anyway, both as good practice and so the provenance of each
 file can be traced.
 
-- Photographs: **90** originals from **75** photographers.
+- Photographs: **86** originals from **71** photographers.
 - Video clips: **5** originals.
 - Fonts: **Syne**, **Manrope** and **Kalam** from Google Fonts, all under the
   [SIL Open Font License 1.1](https://openfontlicense.org/). The `.woff2` files
@@ -44,7 +44,6 @@ the templates read from is `src/data/photo-index.js`.
 | `7513459` | Bence Szemerey | [Pexels](https://www.pexels.com/photo/people-fixing-a-video-camera-while-on-set-7513459/) | A film crew adjusting a video camera on an indoor set, focusing on technical preparation and teamwork. |
 | `19612612` | Berk Aktas | [Pexels](https://www.pexels.com/photo/man-and-woman-doing-photo-session-in-home-office-19612612/) | A cozy home studio with professional lighting equipment for a photo session. |
 | `39350596` | Bonald Patrick | [Pexels](https://www.pexels.com/photo/portrait-of-a-young-man-in-red-light-39350596/) | A striking portrait of a young man illuminated by red lighting on a dark background. |
-| `374068` | Burst | [Pexels](https://www.pexels.com/photo/photo-of-woman-painting-in-brown-wooden-easel-374068/) | A woman painting on an easel in a warmly lit art studio, expressing creativity. |
 | `39004762` | Caleb Oquendo | [Pexels](https://www.pexels.com/photo/vibrant-concert-experience-with-audience-engagement-39004762/) | Silhouette of audience member raising hand during a vibrant live concert. |
 | `34649285` | Cara Denison | [Pexels](https://www.pexels.com/photo/moody-urban-underpass-at-night-with-reflections-34649285/) | Dimly lit urban underpass at night with rain-soaked reflections and vibrant lighting. |
 | `34868975` | Cara Denison | [Pexels](https://www.pexels.com/photo/moody-nighttime-urban-walkway-with-lights-34868975/) | A moody night scene of an urban path lined with glowing lamps, wet reflective surfaces. |
@@ -98,7 +97,6 @@ the templates read from is `src/data/photo-index.js`.
 | `36287813` | Mico Medel | [Pexels](https://www.pexels.com/photo/film-crew-capturing-scene-with-professional-camera-36287813/) | Film crew setting up professional camera equipment in a studio for shooting. |
 | `1066171` | Min An | [Pexels](https://www.pexels.com/photo/photo-of-woman-wearing-blue-dress-1066171/) | Artistic portrait of a fashionable model in a moody studio setting, highlighting elegant style. |
 | `8799983` | Minh Tri | [Pexels](https://www.pexels.com/photo/man-and-camera-8799983/) | A professional film crew collaborates in a modern studio setting, focusing on high-end camera equipment. |
-| `33989158` | Muhammed Hanefi | [Pexels](https://www.pexels.com/photo/cozy-sewing-station-with-sewing-machine-33989158/) | Warm-lit sewing station featuring a sewing machine, ideal for creative projects in a home studio. |
 | `35171250` | Nathan J Hilton | [Pexels](https://www.pexels.com/photo/cinematic-night-scene-at-malmo-metro-station-35171250/) | A moody, futuristic view of Malmö metro station at night with neon lights and rain reflections. |
 | `35171253` | Nathan J Hilton | [Pexels](https://www.pexels.com/photo/moody-night-scene-of-malmo-train-station-35171253/) | Atmospheric night view of Malmö C station with neon lights and reflections. |
 | `33072178` | Nothing Ahead | [Pexels](https://www.pexels.com/photo/dramatic-night-view-of-urban-skyscraper-33072178/) | Moody nighttime view of a tall skyscraper with illuminated windows against dark sky. |
@@ -106,10 +104,8 @@ the templates read from is `src/data/photo-index.js`.
 | `33354103` | Oliver Matos | [Pexels](https://www.pexels.com/photo/confident-redhead-woman-in-black-outfit-portrait-33354103/) | Portrait of a confident red-haired woman wearing a stylish black outfit against a gray background. |
 | `28849793` | Oswaldo  López | [Pexels](https://www.pexels.com/photo/dark-fantasy-woman-with-crown-and-sword-28849793/) | A mysterious woman in fantasy attire with a crown and sword under dramatic lighting. |
 | `36511017` | oxo lanez | [Pexels](https://www.pexels.com/photo/moody-portrait-of-man-in-red-lighting-36511017/) | A dramatic portrait of a man in red lighting, wearing a flat cap and coat, exuding a moody atmosphere. |
-| `6593353` | Pavel Danilyuk | [Pexels](https://www.pexels.com/photo/a-man-drawing-on-white-paper-6593353/) | Tattoo artist creating designs in a well-lit modern studio with framed art and ring light. |
 | `29566654` | Rainaly Gonzalez | [Pexels](https://www.pexels.com/photo/portrait-of-woman-with-face-paint-and-gloves-in-dramatic-light-29566654/) | A striking portrait of a woman with face paint and gloves, emphasizing a rebellious style. |
 | `9690414` | RAJESH KUMAR    VERMA | [Pexels](https://www.pexels.com/photo/woman-in-black-dress-sitting-on-a-chair-9690414/) | A stylish woman poses in a black dress with a sophisticated expression, set against a neutral backdrop. |
-| `37796905` | Rapty | [Pexels](https://www.pexels.com/photo/portrait-of-a-teenager-in-dramatic-lighting-37796905/) | Intense portrait of a teenager with curly hair in moody lighting, evoking a sense of drama. |
 | `31630337` | Salva Amin Azad | [Pexels](https://www.pexels.com/photo/stylish-fashion-model-in-berlin-studio-setting-31630337/) | Fashion model poses with stylish attire in Berlin studio. |
 | `30548802` | Sedanur Kunuk | [Pexels](https://www.pexels.com/photo/vintage-artistic-workspace-with-floral-decor-30548802/) | Charming art workspace with floral decor, brushes, and vintage elements. |
 | `31594860` | Sedanur Kunuk | [Pexels](https://www.pexels.com/photo/sunlit-creative-studio-with-art-supplies-31594860/) | Cozy sunlit studio with tables of art supplies, vibrant plants, and artwork. |

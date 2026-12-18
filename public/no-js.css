@@ -1,0 +1,5 @@
+/* Loaded only inside <noscript>: without JavaScript the intro cannot run,
+   so the plate must never cover the page. */
+.loader {
+  display: none !important;
+}

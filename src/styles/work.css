@@ -106,10 +106,6 @@
   width: clamp(14rem, 26vw, 26rem);
 }
 
-.work-slide.is-filtered {
-  display: none;
-}
-
 .work-slide__link {
   display: block;
 }

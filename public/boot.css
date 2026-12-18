@@ -1,0 +1,133 @@
+/* First-paint stylesheet, linked in every page's <head> ahead of the bundled
+   CSS. It paints the theme background straight away and carries the intro
+   loader, so a cold arrival or reload never shows a white page or raw markup
+   while the module graph is still loading. */
+
+@font-face {
+  font-family: 'Syne';
+  src: url('/fonts/syne-800-normal-latin.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Kalam';
+  src: url('/fonts/kalam-700-normal-latin.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html {
+  background: #29231f;
+}
+
+html[data-theme='light'] {
+  background: #fbf2c7;
+}
+
+html[data-theme='berry'] {
+  background: #741b36;
+}
+
+html[data-theme='studios'] {
+  background: #e3f1f8;
+}
+
+/* ---- intro loader ----
+   Visible by default: the cream plate covers the viewport from the first
+   paint. loader.js sets data-loader-state=done once the wipe has finished.
+   The CSS failsafe hides the overlay at 8s if scripts never arrive, boot.js
+   releases the scroll lock at the same deadline, and no-js.css hides the
+   loader at once when scripting is off. */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  animation: loader-failsafe 0.3s ease 8s forwards;
+}
+
+.loader[data-loader-state='done'] {
+  display: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html.is-loading,
+html.is-loading body {
+  overflow: hidden;
+}
+
+.loader__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.loader__bg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.loader__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 74rem;
+  height: auto;
+  padding: 1.5rem;
+  pointer-events: none;
+}
+
+/* Hidden until loader.js has measured and positioned the glyphs. */
+.loader__mark {
+  display: block;
+  width: 100%;
+  max-width: 68rem;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+  visibility: hidden;
+}
+
+.loader__glyphs {
+  font-family: 'Syne', 'Trebuchet MS', sans-serif;
+  font-weight: 800;
+  font-size: 168px;
+  fill: #29231f;
+}
+
+.loader__amp {
+  font-family: 'Kalam', 'Segoe Script', cursive;
+  font-weight: 700;
+  font-size: 0.9em;
+  fill: #f15a37;
+}
+
+@keyframes loader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    display: none;
+  }
+}

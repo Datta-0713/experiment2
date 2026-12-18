@@ -1,17 +1,4 @@
 /* Motion utilities and reduced-motion fallbacks */
-html.js .reveal {
-  visibility: hidden;
-}
-
-html.js .reveal.is-in {
-  visibility: visible;
-}
-
-html.reduced-motion .reveal,
-html.no-js .reveal {
-  visibility: visible;
-}
-
 .split-line {
   display: block;
   overflow: hidden;
@@ -60,12 +47,6 @@ html.reduced-motion .project-hero__media img {
   transform: none;
 }
 
-/* Work page scroll lock (desktop carousel) */
-html.work-locked,
-html.work-locked body {
-  overflow: hidden;
-}
-
 /* Service stack without motion: a pinned scrub has no reduced-motion equivalent,
    so the deck becomes a plain vertical list of cards instead of a sticky stage. */
 @media (prefers-reduced-motion: reduce) {
@@ -100,18 +81,10 @@ html.work-locked body {
   }
 }
 
-/* Utility spacing */
+/* Spacing helpers used by content-driven templates */
 .mt-1 {
   margin-top: 0.5rem;
 }
-.mt-2 {
-  margin-top: 1rem;
-}
-.mt-3 {
-  margin-top: 2rem;
-}
-
-/* Additional spacing helpers used by content-driven templates */
 .mt-05 {
   margin-top: 0.5rem;
 }

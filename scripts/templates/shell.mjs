@@ -50,6 +50,29 @@ function megaPanel(content, kind) {
   </div>`
 }
 
+// Intro loader: cream plate and the site's own wordmark. Static HTML on every
+// page so it covers the viewport before any script runs.
+function introLoader() {
+  const glyph = (ch) =>
+    ch === '&'
+      ? `<text class="loader__amp" y="286" data-loader-glyph>&amp;</text>`
+      : `<text y="286" data-loader-glyph>${ch}</text>`
+  const glyphs = ['f', 'o', 'r', 'm', '&', 'f', 'i', 'e', 'l', 'd'].map(glyph).join('')
+  return `<div class="loader" data-loader aria-hidden="true">
+    <div class="loader__bg">
+      <svg viewBox="0 0 1500 1093" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <path data-loader-bg="ink" d="M1500 0C687.44 32.02 767.48 1069.1 0 1093" stroke="#29231f" stroke-width="1000" stroke-linecap="round" />
+        <path data-loader-bg="cream" d="M0 0C812.56 32.02 732.52 1069.1 1500 1093" stroke="#fbf2c7" stroke-width="3000" stroke-linecap="round" />
+      </svg>
+    </div>
+    <div class="loader__inner">
+      <svg class="loader__mark" data-loader-wordmark viewBox="0 0 1500 420" role="img" aria-label="form &amp; field" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <g class="loader__glyphs">${glyphs}</g>
+      </svg>
+    </div>
+  </div>`
+}
+
 export function nav(content) {
   const items = (content.navigation.links || [])
     .map((item) => {
@@ -67,9 +90,7 @@ export function nav(content) {
     <a class="nav__logo" href="/" aria-label="${esc(content.site.name)} — home">${wordmark()}</a>
     <nav class="nav__links" aria-label="Primary">${items}</nav>
     <div class="nav__actions">
-      <button class="nav__reel" type="button" data-showreel-open aria-haspopup="dialog">
-        <span class="dot" aria-hidden="true"></span>Showreel
-      </button>
+      <button class="nav__reel" type="button" data-showreel-open aria-haspopup="dialog">Showreel</button>
       <button class="nav__burger" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>Menu</button>
     </div>
   </header>`
@@ -184,12 +205,16 @@ export function shell(content, page) {
   <meta name="twitter:description" content="${esc(desc)}" />
   ${ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}" />` : ''}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/boot.css" />
+  <noscript><link rel="stylesheet" href="/no-js.css" /></noscript>
+  <script src="/boot.js"></script>
   <link rel="preload" href="/fonts/syne-800-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/manrope-500-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/kalam-700-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
   <script type="module" src="/src/main.js"></script>
 </head>
 <body data-page="${esc(pageName)}">
+  ${introLoader()}
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="veil" aria-hidden="true"><div class="veil__panel"></div><div class="veil__panel"></div></div>
   <div data-barba="wrapper">

@@ -4,12 +4,6 @@
   padding-inline: var(--gutter);
 }
 
-.shell--narrow {
-  width: min(100%, 62rem);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
 .section {
   position: relative;
   padding-block: var(--section-y);
@@ -17,10 +11,6 @@
 
 .section--flush {
   padding-block: 0;
-}
-
-.section--line {
-  border-top: 1px solid var(--line);
 }
 
 .section__head {
@@ -81,27 +71,7 @@
   margin: 0;
 }
 
-/* page intro used by inner pages */
-.page-intro {
-  padding-top: clamp(6rem, 16vh, 11rem);
-  padding-bottom: clamp(2rem, 6vh, 4rem);
-}
-
-.page-intro__title {
-  font-family: var(--font-display);
-  font-weight: 800;
-  text-transform: uppercase;
-  font-size: clamp(2.75rem, 9.5vw, 9rem);
-  line-height: 0.84;
-  letter-spacing: -0.035em;
-}
-
-.page-intro__title .hand {
-  display: block;
-  font-size: 0.34em;
-  margin-bottom: 0.18em;
-}
-
+/* lede line used by inner pages */
 .page-intro__lede {
   max-width: 30ch;
   margin-top: clamp(1.25rem, 3vw, 2.5rem);

@@ -899,16 +899,6 @@
   object-fit: cover;
 }
 
-.quote__count {
-  position: absolute;
-  top: -0.25rem;
-  right: 0;
-  transform: translateY(-100%);
-  font-size: var(--fs-tiny);
-  letter-spacing: 0.1em;
-  color: var(--muted);
-}
-
 .quote__portrait-wrap {
   position: relative;
 }

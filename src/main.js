@@ -21,6 +21,7 @@ import { initProject } from './modules/project.js'
 import { initServices } from './modules/services.js'
 import { initGallery } from './modules/gallery.js'
 import { initContact } from './modules/contact.js'
+import { initLoader, trackInternalNavigation } from './modules/loader.js'
 
 /* -------------------------------------------------------------------------
    Page modules, keyed by the Barba namespace written into each template.
@@ -130,6 +131,9 @@ function refreshOnLoad(scope) {
 /* -------------------------------------------------------------------------
    Boot: persistent chrome first, then the Barba lifecycle for page content.
 ------------------------------------------------------------------------- */
+const loader = initLoader()
+trackInternalNavigation()
+
 veilReset()
 initNav()
 initCursor()
@@ -185,8 +189,16 @@ if (!hasBarba) {
 }
 
 // Re-measure once webfonts land, otherwise sticky/scrub ranges are short.
+// The intro wordmark also waits for them so its glyphs measure in the real
+// typeface.
+function afterFonts() {
+  loader?.play()
+  ScrollTrigger.refresh()
+}
 if (document.fonts?.ready) {
-  document.fonts.ready.then(() => ScrollTrigger.refresh())
+  document.fonts.ready.then(afterFonts)
+} else {
+  afterFonts()
 }
 
 // Keep Lenis and native scrolling honest across reloads.

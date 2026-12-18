@@ -21,22 +21,6 @@
   object-fit: cover;
 }
 
-.video__poster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: opacity 0.45s var(--ease);
-  z-index: 2;
-}
-
-.video.is-started .video__poster,
-.video.is-playing .video__poster {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .video__ui {
   position: absolute;
   inset: auto 0 0;
@@ -360,16 +344,6 @@ html.has-cursor .cursor {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-/* ---- image reveal (clip) ---- */
-.clip-reveal {
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 0.9s var(--ease);
-}
-
-.clip-reveal.is-in {
-  clip-path: inset(0 0 0 0);
 }
 
 /* Honest contact form: link to the prepared email draft */
