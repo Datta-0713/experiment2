@@ -1,13 +1,16 @@
 # Dependencies and build output
 node_modules/
 dist/
-cms/
+coverage/
 
 # Generated route HTML and public assets (produced by scripts/build-pages.mjs + Vite)
 *.html
-public/
+public/sitemap.xml
+public/robots.txt
+public/fonts/
+media/
 media-credits.json
 package-lock.json
 
-# Docs are hand-written prose
+# Hand-written prose
 *.md

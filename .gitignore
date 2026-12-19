@@ -2,9 +2,9 @@
 node_modules/
 dist/
 .vite/
+.vercel/
 public/sitemap.xml
 public/robots.txt
-public/_redirects
 
 # Test / QA output
 test-results/
@@ -20,13 +20,6 @@ media-raw-video/
 .env
 .env.*
 !.env.example
-cms/.env
-cms/.env.*
-!cms/.env.example
-cms/node_modules/
-cms/dist/
-cms/.sanity/
-cms/MIGRATION-REPORT.md
 
 # OS / editor noise
 .DS_Store

@@ -1,13 +1,17 @@
 import { gsap, ScrollTrigger, reducedMotion } from '../lib/gsap.js'
-import { THEMES as FALLBACK_THEMES } from '../data/themes.js'
 import { syncNavTheme } from './nav.js'
 
 let current = 'dark'
 let tween = null
 
-// Theme tokens are baked into the shell (`<html data-themes="...">`) from the
-// content layer (fixture defaults or CMS Design Settings). The local data file
-// is only a development fallback if that attribute is missing or malformed.
+// Design-tool defaults, used only if the shell's `data-themes` attribute is
+// missing or malformed. The real palette is baked into every page from the
+// CMS "Colour themes" settings; no content data file is bundled for this.
+const BASE_THEMES = {
+  dark: { bg: '#29231f', fg: '#fbf2c7', navFg: '#fbf2c7' },
+  light: { bg: '#fbf2c7', fg: '#29231f', navFg: '#29231f' },
+}
+
 function readThemes() {
   try {
     const raw = document.documentElement.dataset.themes
@@ -16,9 +20,9 @@ function readThemes() {
       if (parsed && typeof parsed === 'object' && parsed.dark && parsed.light) return parsed
     }
   } catch {
-    /* fall through to bundled defaults */
+    /* fall through to the base palette */
   }
-  return FALLBACK_THEMES
+  return BASE_THEMES
 }
 
 function parseColor(value) {

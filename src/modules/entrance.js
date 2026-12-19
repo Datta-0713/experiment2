@@ -30,7 +30,7 @@ export function initEntrance(scope) {
   // Hero entrance: yPercent 25 to 0, autoAlpha 0 to 1, 0.75s, stagger 0.05, delay 0.15
   const hero = scope.querySelector('[data-hero]')
   if (hero && !reducedMotion) {
-    const heroBits = hero.querySelectorAll('.hero__eyebrow, .hero__note, .hero__scroll')
+    const heroBits = hero.querySelectorAll('.hero__eyebrow, .hero__note')
     const headline = hero.querySelectorAll('.hero__headline > span')
     const wordmark = hero.querySelector('.hero__wordmark')
     const dots = hero.querySelector('.hero__dots')
@@ -79,10 +79,10 @@ export function initEntrance(scope) {
   })
 
   if (reducedMotion) {
-    // Counters start at 0 in the markup for the animated reveal; with motion
-    // off they must show their final values straight away.
+    // With motion off the final values must be visible straight away; this also
+    // restores labels such as "01" that are not animated numbers.
     scope.querySelectorAll('[data-count]').forEach((el) => {
-      el.textContent = String(Number(el.dataset.count || 0))
+      el.textContent = el.dataset.count || ''
     })
     return
   }
@@ -107,9 +107,12 @@ export function initEntrance(scope) {
     batch(cardEls, { autoAlpha: 1, y: 0, duration: 0.75, stagger: 0.05, delay: 0.15, overwrite: true })
   }
 
-  // Counters (home stats)
+  // Counters (home stats). Only plain whole numbers without leading zeros
+  // animate; labels like "01" or "03" stay as written.
   scope.querySelectorAll('[data-count]').forEach((el) => {
-    const end = Number(el.dataset.count || 0)
+    const raw = el.dataset.count || ''
+    const end = Number(raw)
+    if (!/^(0|[1-9]\d*)$/.test(raw) || !Number.isFinite(end)) return
     const state = { v: 0 }
     const st = ScrollTrigger.create({
       trigger: el,

@@ -20,6 +20,9 @@
   gap: 2rem;
   position: relative;
   overflow: hidden;
+  /* Lets the title size itself from the panel's own width (cqw below), so
+     "STUDIOS" always fits inside the clipped panel at any viewport. */
+  container-type: inline-size;
 }
 
 .studios-hero__panel::after {
@@ -36,9 +39,14 @@
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: clamp(2.75rem, 7.4vw, 6.75rem);
-  line-height: 0.8;
-  letter-spacing: -0.04em;
+  /* The panel clips its overflow. "STUDIOS" in Syne 800 measures about 7.3x
+     its font size, so capping the size at 13.2cqw (the panel's content
+     width) keeps the whole word inside the panel at every breakpoint. The
+     slightly taller line box keeps the ascending S inside the panel top. */
+  font-size: min(6.25rem, 13.2cqw);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  padding-top: 0.06em;
 }
 
 .studios-hero__title .hand {
@@ -253,13 +261,18 @@
 .about-hero {
   padding-top: clamp(6.5rem, 16vh, 11rem);
   padding-bottom: clamp(2rem, 5vh, 3rem);
+  /* Query container for the title size below. */
+  container-type: inline-size;
 }
 
 .about-hero__title {
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: clamp(2.4rem, 6.8vw, 6.5rem);
+  /* "THOUGHTFUL." in Syne 800 measures about 11.8x its font size; capping at
+     8cqw of the shell keeps it inside the viewport on narrow phones, while
+     the clamp still wins at tablet and desktop widths. */
+  font-size: min(clamp(2.4rem, 6.8vw, 6.5rem), 8cqw);
   line-height: 0.86;
   letter-spacing: -0.04em;
   max-width: 20ch;
@@ -680,7 +693,7 @@
 
 @media (max-width: 991px) {
   .studios-hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
     gap: 0;
   }
@@ -694,8 +707,31 @@
     aspect-ratio: 4 / 3;
   }
 
+  /* Three side-by-side facts are too narrow on phones ("Daylight" and
+     "Cyc wall" collide); stack them as label/value rows instead. */
+  .studios-hero__facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+
+  .studios-hero__facts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .studios-hero__facts strong {
+    font-size: 1.1rem;
+    white-space: nowrap;
+  }
+
+  .studios-hero__facts span {
+    text-align: right;
+  }
+
   .studios-offers {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .studio-specs {
@@ -707,11 +743,11 @@
   .contact-hero,
   .contact-grid,
   .doc {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .about-values {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .team-grid {
@@ -719,11 +755,11 @@
   }
 
   .contact-cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .contact-form__row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -739,8 +775,22 @@
   color: var(--fg);
 }
 
+/* The list sits inside .copy-grid, whose prose-heading rule turns h3 into a
+   display-size title; in this two-column list those collide, so keep the
+   practice labels at their intended small size. */
+.copy-grid .practice-grid__title {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+}
+
 @media (max-width: 767px) {
   .practice-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

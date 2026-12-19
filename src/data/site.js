@@ -1,85 +1,80 @@
+// One-time seed source for the Supabase `site_settings` row. Only the seed
+// (scripts/lib/content/seed.mjs) imports this file; the site build never does,
+// it reads the published row from Supabase instead.
 export const SITE = {
-  name: 'Form & Field',
-  legal: 'Form & Field Studio Ltd (demo)',
-  email: 'hello@formandfield.studio',
-  phone: '+44 20 7946 0000',
-  addressLines: ['Unit 6, Fieldworks Yard', 'London E2 8AB'],
-  studioNote: 'Demo contact details — this is a portfolio build, not a trading studio.',
-  tagline: 'Independent creative production studio',
+  name: 'FORM & FIELD',
+  email: 'hello@formandfield.example',
+  phone: '+91 00000 00000',
+  address: 'India',
+  tagline: 'Creative production studio',
   description:
-    'Form & Field is an independent creative production studio making key art, campaigns, unit stills and social film for culture brands.',
+    'Form & Field brings photography, film and campaign content together from the first idea to the final edit.',
+  locality: 'India · Working everywhere',
+  footerNote: 'For projects, studio enquiries and collaborations, get in touch.',
   socials: [
     { label: 'Instagram', href: 'https://www.instagram.com/' },
-    { label: 'Vimeo', href: 'https://vimeo.com/' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/' },
+    { label: 'X', href: 'https://x.com/' },
   ],
   showreel: {
-    title: 'Studio showreel 2026',
+    title: 'Studio showreel',
     runtime: '01:12',
     videoKey: 'showreel',
   },
-  // Shown on every page footer and used as the default SEO description.
-  locality: 'London · Worldwide',
+  // The old numeric counters became three short statements of approach.
   stats: [
-    { value: 14, suffix: 'yrs', label: 'In production' },
-    { value: 260, suffix: '+', label: 'Shoots delivered' },
-    { value: 32, suffix: '', label: 'Crew on call' },
+    { value: '01', label: 'Clear direction', body: 'A good idea, properly understood.' },
+    { value: '02', label: 'Thoughtful production', body: 'Small teams, clear decisions.' },
+    { value: '03', label: 'Careful finish', body: 'Care at every stage, to the last frame.' },
   ],
 }
 
 export const MARQUEE = [
-  'Key art',
-  'Unit stills',
-  'Social campaigns',
-  'EPK',
+  'Campaign photography',
+  'Social content',
+  'On-set stills',
+  'Short films',
   'Editorial',
-  'Activations',
-  'International',
-  'Motion',
-]
-
-export const MANIFESTO = [
-  'We are producers, photographers, editors and designers working under one roof.',
-  'Small teams. Short chains of command. Work that looks like it was made by people, not a pipeline.',
+  'Events',
+  'Location production',
+  'Editing',
 ]
 
 export const VALUES = [
   {
-    title: 'Collaborative by default',
-    body: 'Briefs are conversations. We build the room so directors, clients and crew can make decisions together, quickly.',
+    title: 'Clear direction',
+    body: 'We start by understanding the idea, the audience and where the work needs to live before anything is shot.',
   },
   {
-    title: 'Upfront about the plan',
-    body: 'Budgets, schedules and trade-offs are shared early. No surprise invoices, no silent scope creep.',
+    title: 'Thoughtful production',
+    body: 'Small, flexible crews and a plan that is honest about time, budget and what the work really needs.',
   },
   {
-    title: 'Obsessed with the finish',
-    body: 'The last five per cent is the work. We stay on a frame, a crop and a credit until it is right.',
+    title: 'Careful finish',
+    body: 'Every frame is considered through the edit, the grade and the final formats it will be seen in.',
   },
 ]
 
-export const TESTIMONIALS = [
+// "Studio notes": three principles shown in the home carousel.
+export const STUDIO_NOTES = [
   {
-    quote: 'They turned a two-line brief into a campaign we ran for a year. Calm on set, forensic in the edit.',
-    name: 'Imogen Vale',
-    role: 'Brand lead, Halcyon Pictures',
-    portrait: 29852852,
+    quote: 'Start with the idea, not the format.',
+    label: 'Clear direction',
+    supporting: 'The brief comes first',
+    image: 3062541,
   },
   {
-    quote: 'The unit team became part of our crew. Nobody noticed them, everybody used the stills.',
-    name: 'Marcus Adeyemi',
-    role: 'Producer, Northwind Records',
-    portrait: 12311572,
+    quote: 'Keep the crew close and the plan honest.',
+    label: 'Thoughtful production',
+    supporting: 'Small teams, clear decisions',
+    image: 19612612,
   },
   {
-    quote: 'Fast, honest and genuinely good company. We shot three countries in nine days and it never felt rushed.',
-    name: 'Sofia Lindqvist',
-    role: 'Marketing director, Vela',
-    portrait: 38197025,
+    quote: 'The last five per cent of the work is still the work.',
+    label: 'Careful finish',
+    supporting: 'Care at every stage',
+    image: 31236094,
   },
 ]
 
-export const TESTIMONIAL_NOTE = 'Sample quotes written for this demo build. People and brands are fictional.'
-
-export const WHY_INTRO =
-  'A production partner that behaves like part of your team — briefed early, honest about limits, and still there at delivery.'
+export const WHY_INTRO = 'Good work comes from a clear idea, a thoughtful team and care at every stage.'

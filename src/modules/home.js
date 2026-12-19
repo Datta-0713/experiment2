@@ -213,20 +213,21 @@ function initFeaturedStack(scope) {
   })
 }
 
-function initTestimonials(scope) {
+function initStudioNotes(scope) {
   const root = scope.querySelector('[data-quote]')
   if (!root) return
   const textEl = root.querySelector('[data-quote-text]')
   const nameEl = root.querySelector('[data-quote-name]')
   const roleEl = root.querySelector('[data-quote-role]')
+  const roleSep = root.querySelector('[data-quote-role-sep]')
   const portrait = root.querySelector('[data-quote-portrait]')
   const portraitImgs = [...(portrait?.querySelectorAll('img') || [])]
   const dots = [...root.querySelectorAll('[data-quote-dot]')]
   const counter = root.querySelector('[data-quote-count]')
   if (!textEl) return
 
-  // Quote copy travels in the dot buttons' data attributes, so the runtime
-  // stays content-agnostic (fixture or Sanity) and never imports sample data.
+  // Studio note copy travels in the dot buttons' data attributes, so the
+  // runtime stays content-agnostic and never imports sample data.
   const items = dots
     .map((d) => ({
       quote: d.dataset.qText || '',
@@ -248,6 +249,8 @@ function initTestimonials(scope) {
     const t = items[index]
     if (nameEl) nameEl.textContent = t.name
     if (roleEl) roleEl.textContent = t.role
+    if (roleSep) roleSep.hidden = !t.role
+    if (roleEl) roleEl.hidden = !t.role
     dots.forEach((d, i) => d.setAttribute('aria-current', String(i === index)))
     if (counter)
       counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`
@@ -350,5 +353,5 @@ export function initHome(scope) {
   initServiceStack(scope)
   initAboutCycle(scope)
   initFeaturedStack(scope)
-  initTestimonials(scope)
+  initStudioNotes(scope)
 }

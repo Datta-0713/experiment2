@@ -4,28 +4,40 @@ Every photograph and video clip in this project comes from **Pexels** and is use
 under the [Pexels licence](https://www.pexels.com/license/): free for commercial
 use, no attribution required, no resale of the unmodified file as stock. Credits
 are recorded here anyway, both as good practice and so the provenance of each
-file can be traced.
+file can be traced. Pexels is a stock library, not an open-source project; the
+only open-source assets here are the typefaces below.
 
 - Photographs: **86** originals from **71** photographers.
-- Video clips: **5** originals.
+- Video clips: **5** originals, each with a poster frame taken from the clip.
 - Fonts: **Syne**, **Manrope** and **Kalam** from Google Fonts, all under the
   [SIL Open Font License 1.1](https://openfontlicense.org/). The `.woff2` files
   in `public/fonts` are the latin subsets served by Google Fonts, self-hosted so
   the site makes no third-party requests at runtime.
 
-Each photograph is exported at 1600 / 1000 / 640 px wide in both AVIF and WebP
-into `public/media/photos/`, named `<pexels-id>-<width>.<ext>`. Photographer
-names, licence and description live in `media-credits.json`; the runtime index
-the templates read from is `src/data/photo-index.js`.
+## Where the files live
+
+The source files sit in `media/` in the repository. `npm run seed` uploads them
+to the `media` bucket in Supabase Storage under the same paths, and the website
+then loads them from Supabase rather than from the build output:
+
+- Photographs: 1600 / 1000 / 640 px wide in both AVIF and WebP, under
+  `photos/<pexels-id>-<width>.<ext>`.
+- Posters: `video/<slot>-poster.jpg`.
+- Video clips: H.264 MP4 under `video/<slot>.mp4`.
+
+Photographer names, licence and description live in `media-credits.json`; the
+video sources and authors live in `media/video/sources.json`. The seed reads its
+media list from `src/data/photo-index.js` and `src/data/media.js`. Regenerate
+this file with `node scripts/make-credits.mjs` whenever the seeded media changes.
 
 ## Video
 
 | File | Author | Source | Description |
 | --- | --- | --- | --- |
-| `showreel.mp4` | Elias Cherian | [Pexels](https://www.pexels.com/video/36604691/) | Explore the teamwork and action behind a bustling film set. |
-| `epk.mp4` | Kuiyibo Campos | [Pexels](https://www.pexels.com/video/39077567/) | Behind-the-scenes interview with crew preparing film set. |
-| `social.mp4` | khezez  \| خزاز | [Pexels](https://www.pexels.com/video/35088439/) | Close-up of a woman in dramatic red and black lighting with shadow play. |
 | `crowd.mp4` | Dillon Baxter | [Pexels](https://www.pexels.com/video/39204687/) | Silhouetted crowd enjoying a concert with dramatic red lighting effects. |
+| `epk.mp4` | Kuiyibo Campos | [Pexels](https://www.pexels.com/video/39077567/) | Behind-the-scenes interview with crew preparing film set. |
+| `showreel.mp4` | Elias Cherian | [Pexels](https://www.pexels.com/video/36604691/) | Explore the teamwork and action behind a bustling film set. |
+| `social.mp4` | khezez \| خزاز | [Pexels](https://www.pexels.com/video/35088439/) | Close-up of a woman in dramatic red and black lighting with shadow play. |
 | `zoom.mp4` | Jabeer Alhassan | [Pexels](https://www.pexels.com/video/34677880/) | A film crew sets up camera in dramatic lighting indoors. |
 
 ## Photographs

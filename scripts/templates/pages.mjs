@@ -1,11 +1,33 @@
-import { photo, icon, esc } from '../lib/markup.mjs'
-import { renderPortableText } from '../lib/rich-text.mjs'
+import {
+  photo,
+  icon,
+  esc,
+  paragraphs,
+  linkedParagraphs,
+  isPlaceholderEmail,
+  isPlaceholderPhone,
+} from '../lib/markup.mjs'
 import { ctaBlock, marquee } from './partials.mjs'
 
-const mailto = (email, subject) => `mailto:${esc(email)}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`
+// Placeholder contact details never render as working mailto:/tel: links.
+function contactEmail(site) {
+  if (isPlaceholderEmail(site.email)) {
+    return `<span class="contact-details__mail" data-contact-placeholder="email">${esc(site.email)}</span>`
+  }
+  return `<a class="contact-details__mail" href="mailto:${esc(site.email)}">${esc(site.email)}</a>`
+}
+
+function contactPhone(site) {
+  if (isPlaceholderPhone(site.phone)) {
+    return `<span data-contact-placeholder="phone">${esc(site.phone)}</span>`
+  }
+  return `<a href="tel:${esc(site.phone.replace(/[^\d+]/g, ''))}">${esc(site.phone)}</a>`
+}
+
+const optionalAttr = (name, value) => (value ? ` ${name}="${esc(value)}"` : '')
 
 export function studiosPage(content) {
-  const { studios: s, site } = content
+  const { studios: s } = content
   return `<section class="studios-hero" aria-labelledby="studios-title">
     <div class="studios-hero__panel">
       <div>
@@ -20,7 +42,7 @@ export function studiosPage(content) {
       </div>
     </div>
     <figure class="studios-hero__media">
-      ${photo(s.hero.image, { sizes: '(max-width: 991px) 100vw, 48vw', widths: [1600, 1000], aspect: 4 / 3, priority: true })}
+      ${photo(s.hero.image, { sizes: '(max-width: 991px) 100vw, 48vw', widths: [1600, 1000], priority: true })}
       <figcaption>${esc(s.hero.badge)}</figcaption>
     </figure>
   </section>
@@ -54,7 +76,7 @@ export function studiosPage(content) {
         ${s.gallery
           .map(
             (g) =>
-              `<figure>${photo(g.image, { sizes: '(max-width: 991px) 80vw, 34vw', widths: [1600, 1000], aspect: 4 / 3 })}<figcaption>${esc(g.caption)}</figcaption></figure>`,
+              `<figure>${photo(g.image, { sizes: '(max-width: 991px) 80vw, 34vw', widths: [1600, 1000] })}<figcaption>${esc(g.caption)}</figcaption></figure>`,
           )
           .join('')}
       </div>
@@ -72,10 +94,9 @@ export function studiosPage(content) {
         <div class="stack">
           <p class="small muted">${esc(s.hireTerms)}</p>
           <div class="row">
-            <a class="pill pill--fill" href="${mailto(site.email, s.hireEmailSubject)}">${esc(s.hireButtonLabel)} ${icon.arrowNE}</a>
+            <a class="pill pill--fill" href="/contact/?service=studio-hire">${esc(s.hireButtonLabel)} ${icon.arrowNE}</a>
             <a class="pill" href="/contact/">${esc(s.contactButtonLabel)}</a>
           </div>
-          <p class="small muted">${site.addressLines.map(esc).join(', ')}</p>
         </div>
       </div>
     </section>
@@ -89,7 +110,7 @@ export function aboutPage(content) {
     <p class="eyebrow">${esc(site.tagline)} ${esc(a.eyebrowSuffix)}</p>
     <h1 class="about-hero__title" id="about-page-title"><span class="hand">${esc(a.titleHand)}</span>${esc(a.title)}</h1>
     <div class="about-hero__grid">
-      <figure class="about-hero__media">${photo(a.image, { sizes: '(max-width: 991px) 100vw, 40vw', widths: [1600, 1000], aspect: 16 / 10, priority: true })}</figure>
+      <figure class="about-hero__media">${photo(a.image, { sizes: '(max-width: 991px) 100vw, 40vw', widths: [1600, 1000], priority: true })}</figure>
       <div>
         <p class="page-intro__lede">${esc(a.lede)}</p>
         <p class="section__note mt-125">${esc(a.intro)}</p>
@@ -101,7 +122,7 @@ export function aboutPage(content) {
     <section class="about-story" aria-labelledby="story-title">
       <h2 id="story-title">${esc(a.storyTitle)}</h2>
       <div class="about-story__copy">
-        ${renderPortableText(a.story)}
+        ${paragraphs(a.story)}
       </div>
     </section>
     <section class="about-values" aria-label="How we work">
@@ -121,7 +142,7 @@ export function aboutPage(content) {
         ${a.team
           .map(
             (t) => `<article class="team-card">
-            <div class="team-card__media">${photo(t.image, { sizes: '(max-width: 991px) 44vw, 18vw', widths: [640, 1000], aspect: 4 / 5 })}</div>
+            <div class="team-card__media">${photo(t.image, { sizes: '(max-width: 991px) 44vw, 18vw', widths: [640, 1000] })}</div>
             <h3>${esc(t.name)}</h3>
             <p>${esc(t.role)}</p>
           </article>`,
@@ -150,29 +171,30 @@ export function contactPage(content) {
   const { contact: c, site, services } = content
   const f = c.form
   const fields = f.fields
+  const heroEmail = isPlaceholderEmail(site.email)
+    ? `<span class="pill pill--fill" data-contact-placeholder="email">${esc(site.email)}</span>`
+    : `<a class="pill pill--fill" href="mailto:${esc(site.email)}">${esc(site.email)} ${icon.arrowNE}</a>
+        <button class="pill" type="button" data-copy-email="${esc(site.email)}">Copy address</button>`
   return `<header class="contact-hero shell" aria-labelledby="contact-title">
     <h1 class="contact-hero__title" id="contact-title"><span class="hand">${esc(c.titleHand)}</span>${esc(c.title)}</h1>
     <div>
       <p class="contact-hero__intro">${esc(c.intro)}</p>
       <div class="row mt-125">
-        <a class="pill pill--fill" href="mailto:${esc(site.email)}">${esc(site.email)} ${icon.arrowNE}</a>
-        <button class="pill" type="button" data-copy-email="${esc(site.email)}">Copy address</button>
+        ${heroEmail}
       </div>
     </div>
   </header>
 
   <div class="shell">
-    <section class="contact-grid" aria-label="Contact details and brief form">
+    <section class="contact-grid" aria-label="Contact details and enquiry form">
       <div class="contact-details">
         <div>
           <p class="eyebrow">${esc(c.eyebrow)}</p>
-          <a class="contact-details__mail" href="mailto:${esc(site.email)}">${esc(site.email)} <span class="hand">${esc(c.emailLabel)}</span></a>
+          <p>${contactEmail(site)} <span class="hand">${esc(c.emailLabel)}</span></p>
         </div>
         <div class="contact-cards">
-          <div class="contact-card"><h3>Studio</h3><p>${site.addressLines.map(esc).join('<br />')}</p></div>
-          <div class="contact-card"><h3>Phone</h3><p><a href="tel:${esc(site.phone.replace(/\s/g, ''))}">${esc(site.phone)}</a></p></div>
-          <div class="contact-card"><h3>Studio hire</h3><p><a href="${mailto(c.studioHireEmail, 'Studio hire')}">${esc(c.studioHireEmail)}</a></p></div>
-          <div class="contact-card"><h3>Press</h3><p><a href="${mailto(c.pressEmail, 'Press')}">${esc(c.pressEmail)}</a></p></div>
+          <div class="contact-card"><h3>Find us</h3><p>${esc(site.address)}</p></div>
+          <div class="contact-card"><h3>Phone</h3><p>${contactPhone(site)}</p></div>
         </div>
         <div>
           <p class="eyebrow">${esc(c.followLabel)}</p>
@@ -183,35 +205,45 @@ export function contactPage(content) {
         <p class="contact-note">${esc(c.note)}</p>
       </div>
 
-      <form class="contact-form" data-contact-form novalidate aria-label="Project brief form"
-        data-email="${esc(site.email)}"
-        data-subject="Project brief — ${esc(site.name)}"
+      <form class="contact-form" data-contact-form novalidate aria-label="Project enquiry form"
+        data-endpoint="/api/contact"
         data-msg-error="${esc(f.submitError)}"
-        data-msg-not-connected="${esc(f.notConnected)}"
-        data-msg-link="${esc(f.emailLinkLabel)}"
+        data-msg-success="${esc(f.success)}"
+        data-msg-network="${esc(f.networkError)}"
+        data-msg-rate-limited="${esc(f.rateLimited)}"
         data-msg-name="${esc(fields.name.error)}"
         data-msg-email="${esc(fields.email.error)}"
         data-msg-email-invalid="${esc(fields.email.invalid)}"
-        data-msg-message="${esc(fields.message.error)}">
+        data-msg-company="${esc(fields.company.error)}"
+        data-msg-service="${esc(fields.service.error)}"
+        data-msg-message="${esc(fields.message.error)}"
+        data-msg-message-long="${esc(fields.message.tooLong)}"
+        data-label-submit="${esc(f.submitLabel)}"
+        data-label-sending="${esc(f.sendingLabel)}">
         <div class="contact-form__row">
-          <div class="field"><label for="cf-name">${esc(fields.name.label)}</label><input id="cf-name" name="name" type="text" autocomplete="name" required /></div>
-          <div class="field"><label for="cf-email">${esc(fields.email.label)}</label><input id="cf-email" name="email" type="email" autocomplete="email" required /></div>
+          <div class="field"><label for="cf-name">${esc(fields.name.label)}</label><input id="cf-name" name="name" type="text" autocomplete="name" maxlength="120" required${optionalAttr('placeholder', fields.name.placeholder)} /></div>
+          <div class="field"><label for="cf-email">${esc(fields.email.label)}</label><input id="cf-email" name="email" type="email" autocomplete="email" maxlength="200" required${optionalAttr('placeholder', fields.email.placeholder)} /></div>
         </div>
         <div class="contact-form__row">
-          <div class="field"><label for="cf-company">${esc(fields.company.label)}</label><input id="cf-company" name="company" type="text" autocomplete="organization" /></div>
+          <div class="field"><label for="cf-company">${esc(fields.company.label)}</label><input id="cf-company" name="company" type="text" autocomplete="organization" maxlength="160"${optionalAttr('placeholder', fields.company.placeholder)} /></div>
           <div class="field">
             <label for="cf-service">${esc(fields.service.label)}</label>
-            <select id="cf-service" name="service">
-              <option value="">${esc(fields.service.placeholder || 'Choose one')}</option>
+            <select id="cf-service" name="service" aria-required="true">
+              <option value="">${esc(fields.service.placeholder)}</option>
               ${services.map((s) => `<option value="${esc(s.slug)}">${esc(s.title)}</option>`).join('')}
-              <option value="not-sure">${esc(fields.service.notSure || 'Not sure yet')}</option>
+              <option value="studio-hire">${esc(fields.service.studioHire)}</option>
+              <option value="not-sure">${esc(fields.service.notSure)}</option>
             </select>
           </div>
         </div>
-        <div class="field"><label for="cf-message">${esc(fields.message.label)}</label><textarea id="cf-message" name="message" required placeholder="${esc(fields.message.placeholder || '')}"></textarea></div>
+        <div class="field"><label for="cf-message">${esc(fields.message.label)}</label><textarea id="cf-message" name="message" required maxlength="5000"${optionalAttr('placeholder', fields.message.placeholder)}></textarea></div>
+        <div class="field field--hp" aria-hidden="true">
+          <label for="cf-website">Leave this field empty</label>
+          <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
         <div class="form__foot">
-          <button class="pill pill--fill" type="submit">${esc(f.submitLabel)} ${icon.arrowNE}</button>
-          <div class="form__status" data-form-status role="status" aria-live="polite"></div>
+          <button class="pill pill--fill" type="submit" data-submit><span data-submit-label>${esc(f.submitLabel)}</span> ${icon.arrowNE}</button>
+          <div class="form__status" data-form-status role="status" aria-live="polite" aria-atomic="true"></div>
         </div>
         <p class="contact-form__note">${esc(f.emailNote)}</p>
       </form>
@@ -221,7 +253,13 @@ export function contactPage(content) {
 }
 
 export function privacyPage(content) {
-  const { privacy } = content
+  const { privacy, projects = [], services = [] } = content
+  // Section copy may link to the contact form as [contact form](/contact/);
+  // only known routes become anchors, everything else stays escaped text.
+  const routes = {
+    projectSlugs: new Set(projects.map((p) => p.slug)),
+    serviceSlugs: new Set(services.map((s) => s.slug)),
+  }
   return `<div class="shell">
     <article class="doc">
       <div>
@@ -229,20 +267,21 @@ export function privacyPage(content) {
         <p class="doc__meta">${esc(privacy.updated)}</p>
       </div>
       <div class="doc__body">
-        ${privacy.sections.map((s) => `<h2>${esc(s.heading)}</h2>${renderPortableText(s.body)}`).join('')}
+        ${privacy.sections.map((s) => `<h2>${esc(s.heading)}</h2>${linkedParagraphs(s.body, routes)}`).join('')}
       </div>
     </article>
   </div>`
 }
 
-export function notFoundPage() {
+export function notFoundPage(content) {
+  const nf = content.notFound || {}
   return `<section class="shell error-page" aria-labelledby="error-title">
     <p class="error-page__code">404</p>
-    <h1 id="error-title">This page is out of frame.</h1>
-    <p class="section__note">The link may be old, or the page may have moved. Try the work archive or the studio home.</p>
+    <h1 id="error-title">${esc(nf.title || "This page isn't here.")}</h1>
+    <p class="section__note">${esc(nf.text || '')}</p>
     <div class="row">
-      <a class="pill pill--fill" href="/">Back to home ${icon.arrowNE}</a>
-      <a class="pill" href="/work/">See the work</a>
+      <a class="pill pill--fill" href="/">${esc(nf.homeLabel || 'Back to home')} ${icon.arrowNE}</a>
+      <a class="pill" href="/work/">${esc(nf.workLabel || 'See the work')}</a>
     </div>
   </section>`
 }

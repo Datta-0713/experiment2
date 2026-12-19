@@ -11,7 +11,6 @@ function hero(content) {
           photo(img, {
             sizes: '(max-width: 991px) 100vw, 50vw',
             widths: [1600, 1000],
-            aspect: 4 / 5,
             priority: i === 0,
             cls: i === 0 ? 'is-active' : '',
           }),
@@ -22,14 +21,13 @@ function hero(content) {
       </div>
     </div>
     <div class="hero__body">
-      <p class="hero__eyebrow eyebrow">${esc(site.tagline)} — London</p>
+      <p class="hero__eyebrow eyebrow">${esc(site.tagline)} — ${esc(site.locality)}</p>
       <h1 class="hero__headline" id="hero-title" data-hero-line>
         <span>${esc(h.heading.before)}</span>
         <span class="hand">${esc(h.heading.hand)}</span>
         <span>${esc(h.heading.after)}</span>
       </h1>
       <p class="hero__note" data-hero-line>${esc(h.note)}</p>
-      <span class="hero__scroll" aria-hidden="true">${esc(h.scrollLabel)}</span>
     </div>
     <div class="hero__wordmark" aria-hidden="true">form<span class="amp">&amp;</span>field</div>
   </section>`
@@ -71,7 +69,7 @@ function serviceCards(services) {
         <span class="svc-card__link">Explore ${icon.arrowNE}</span>
         <span class="svc-card__ghost" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
       </div>
-      <div class="svc-card__media">${photo(s.image, { sizes: '(max-width: 991px) 100vw, 34rem', widths: [1000, 640], aspect: 16 / 9 })}</div>
+      <div class="svc-card__media">${photo(s.image, { sizes: '(max-width: 991px) 100vw, 34rem', widths: [1000, 640] })}</div>
     </a>`,
     )
     .join('')
@@ -110,7 +108,7 @@ function about(content) {
             ${site.stats
               .map(
                 (s) =>
-                  `<div><dt class="stat__num"><span data-count="${esc(s.value)}">0</span>${esc(s.suffix)}</dt><dd class="stat__label">${esc(s.label)}</dd></div>`,
+                  `<div><dt class="stat__num"><span data-count="${esc(s.value)}">${esc(s.value)}</span></dt><dd class="stat__label">${esc(s.label)}</dd>${s.body ? `<dd class="stat__body">${esc(s.body)}</dd>` : ''}</div>`,
               )
               .join('')}
           </dl>
@@ -121,7 +119,6 @@ function about(content) {
               photo(img, {
                 sizes: '(max-width: 991px) 100vw, 46vw',
                 widths: [1600, 1000],
-                aspect: 1,
                 cls: i === 0 ? 'is-active' : '',
               }),
             )
@@ -135,12 +132,12 @@ function about(content) {
 
 function ftCard(p) {
   return `<a class="ft-card" href="/work/${esc(p.slug)}/" data-ft-card>
-    <div class="ft-card__media">${photo(p.cover, { sizes: '100vw', widths: [1600, 1000], aspect: 16 / 9 })}</div>
+    <div class="ft-card__media">${photo(p.cover, { sizes: '100vw', widths: [1600, 1000] })}</div>
     <span class="ft-card__index">${esc(p.category.replace(/-/g, ' '))} · ${esc(p.year)}</span>
     <div class="ft-card__content">
       <div>
         <h3 class="ft-card__title">${esc(p.title)}</h3>
-        <p class="ft-card__meta"><span>${esc(p.client)}</span><span>${esc(p.location)}</span><span>${esc(p.services.join(' · '))}</span></p>
+        <p class="ft-card__meta"><span>${esc(p.brand)}</span><span>${esc(p.location)}</span><span>${esc(p.services.join(' · '))}</span></p>
       </div>
       <span class="ft-card__go" aria-hidden="true">${icon.arrowNE}</span>
     </div>
@@ -164,10 +161,11 @@ function featuredProjects(content) {
   </section>`
 }
 
-function why(content) {
+function studioNotes(content) {
   const { homepage, site } = content
   const w = homepage.why
-  const testimonials = site.testimonials
+  const notes = site.studioNotes
+  const first = notes[0]
   return `<section class="why" data-theme-to="light" aria-labelledby="why-title">
     <div class="shell">
       <div class="why__grid">
@@ -188,34 +186,33 @@ function why(content) {
             .join('')}
         </ul>
       </div>
-      <div class="quote" data-quote>
+      <div class="quote" data-quote aria-label="Studio notes">
         <div class="quote__body">
+          <p class="eyebrow quote__eyebrow">Studio notes</p>
           <span class="quote__mark" aria-hidden="true">&ldquo;</span>
-          <blockquote class="quote__text" data-quote-text>${esc(testimonials[0].quote)}</blockquote>
-          <p class="quote__who"><strong data-quote-name>${esc(testimonials[0].name)}</strong> — <span data-quote-role>${esc(testimonials[0].role)}</span></p>
+          <blockquote class="quote__text" data-quote-text>${esc(first.quote)}</blockquote>
+          <p class="quote__who"><strong data-quote-name>${esc(first.label)}</strong><span data-quote-role-sep${first.supporting ? '' : ' hidden'}> — </span><span data-quote-role>${esc(first.supporting)}</span></p>
           <div class="quote__controls">
-            <button type="button" data-quote-prev aria-label="Previous quote">${icon.chevronLeft}</button>
-            <button type="button" data-quote-next aria-label="Next quote">${icon.chevronRight}</button>
+            <button type="button" data-quote-prev aria-label="Previous note">${icon.chevronLeft}</button>
+            <button type="button" data-quote-next aria-label="Next note">${icon.chevronRight}</button>
             <div class="quote__dots">
-              ${testimonials
+              ${notes
                 .map(
-                  (t, i) =>
-                    `<button type="button" data-quote-dot="${i}" aria-label="Quote ${i + 1}" aria-current="${i === 0}" data-q-text="${esc(t.quote)}" data-q-name="${esc(t.name)}" data-q-role="${esc(t.role)}"></button>`,
+                  (n, i) =>
+                    `<button type="button" data-quote-dot="${i}" aria-label="Note ${i + 1}" aria-current="${i === 0}" data-q-text="${esc(n.quote)}" data-q-name="${esc(n.label)}" data-q-role="${esc(n.supporting)}"></button>`,
                 )
                 .join('')}
             </div>
-            <span class="small muted" data-quote-count>01 / ${String(testimonials.length).padStart(2, '0')}</span>
+            <span class="small muted" data-quote-count>01 / ${String(notes.length).padStart(2, '0')}</span>
           </div>
-          <p class="small muted quote__note">${esc(site.testimonialNote)}</p>
         </div>
         <div class="quote__portrait-wrap">
           <div class="quote__portrait" data-quote-portrait>
-            ${testimonials
-              .map((t, i) =>
-                photo(t.portrait, {
+            ${notes
+              .map((n, i) =>
+                photo(n.image, {
                   sizes: '(max-width: 991px) 40vw, 18rem',
                   widths: [640, 1000],
-                  aspect: 1,
                   cls: i === 0 ? 'is-active' : '',
                 }),
               )
@@ -235,7 +232,7 @@ export function homePage(content) {
   ${about(content)}
   ${marquee(content)}
   ${featuredProjects(content)}
-  ${why(content)}
+  ${studioNotes(content)}
   ${studiosBand(content)}
   ${ctaBlock(content, homepage.cta)}`
 }

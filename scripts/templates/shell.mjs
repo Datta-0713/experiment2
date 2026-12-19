@@ -1,4 +1,13 @@
-import { icon, photo, wordmark, esc, posterUrl } from '../lib/markup.mjs'
+import {
+  icon,
+  photo,
+  wordmark,
+  esc,
+  posterUrl,
+  imageUrl,
+  isPlaceholderEmail,
+  isPlaceholderPhone,
+} from '../lib/markup.mjs'
 
 function megaPanel(content, kind) {
   const { projects, services, categories } = content
@@ -10,15 +19,15 @@ function megaPanel(content, kind) {
       <div class="mega__col">
         <p class="mega__label">Browse the archive</p>
         <a class="mega__link" href="/work/">All projects <span>${projects.length}</span></a>
-        <a class="mega__link" href="/work/?filter=key-art">${esc(labelFor('key-art', 'Key art'))} <span>${countFor('key-art')}</span></a>
+        <a class="mega__link" href="/work/?filter=key-art">${esc(labelFor('key-art', 'Campaigns'))} <span>${countFor('key-art')}</span></a>
         <a class="mega__link" href="/work/?filter=social-campaigns">${esc(labelFor('social-campaigns', 'Social'))} <span>${countFor('social-campaigns')}</span></a>
-        <a class="mega__link" href="/work/?filter=unit">${esc(labelFor('unit', 'Unit'))} <span>${countFor('unit')}</span></a>
-        <a class="mega__link" href="/work/?filter=epk">${esc(labelFor('epk', 'EPK'))} <span>${countFor('epk')}</span></a>
+        <a class="mega__link" href="/work/?filter=unit">${esc(labelFor('unit', 'On set'))} <span>${countFor('unit')}</span></a>
+        <a class="mega__link" href="/work/?filter=epk">${esc(labelFor('epk', 'Short films'))} <span>${countFor('epk')}</span></a>
       </div>
       ${
         featured
           ? `<a class="mega__feature" href="/work/${esc(featured.slug)}/" tabindex="-1" aria-hidden="true">
-        ${photo(featured.cover, { sizes: '300px', widths: [640], alt: '', aspect: 4 / 3 })}
+        ${photo(featured.cover, { sizes: '300px', widths: [640], alt: '' })}
         <span>Featured — ${esc(featured.title)}</span>
       </a>`
           : ''
@@ -96,6 +105,22 @@ export function nav(content) {
   </header>`
 }
 
+// Placeholder contact details render as plain text, never as mailto:/tel: links.
+function emailMarkup(site, cls = '') {
+  const attr = cls ? ` class="${esc(cls)}"` : ''
+  if (isPlaceholderEmail(site.email)) {
+    return `<span${attr} data-contact-placeholder="email">${esc(site.email)}</span>`
+  }
+  return `<a${attr} href="mailto:${esc(site.email)}">${esc(site.email)}</a>`
+}
+
+function phoneMarkup(site) {
+  if (isPlaceholderPhone(site.phone)) {
+    return `<span data-contact-placeholder="phone">${esc(site.phone)}</span>`
+  }
+  return `<a href="tel:${esc(site.phone.replace(/[^\d+]/g, ''))}">${esc(site.phone)}</a>`
+}
+
 function mobileMenu(content) {
   const { site, navigation } = content
   return `<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Site menu" aria-hidden="true" inert>
@@ -108,8 +133,8 @@ function mobileMenu(content) {
         .join('')}
     </nav>
     <div class="mobile-menu__foot">
-      <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>
-      <span>${esc(site.studioNote)}</span>
+      ${emailMarkup(site)}
+      <span>${esc(site.footerNote)}</span>
       <span>© ${new Date().getFullYear()} ${esc(site.name)}</span>
     </div>
   </div>`
@@ -139,16 +164,16 @@ export function footer(content) {
         <div class="footer__col">
           <h3>Contact</h3>
           <ul>
-            <li><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></li>
-            <li><a href="tel:${esc(site.phone.replace(/\s/g, ''))}">${esc(site.phone)}</a></li>
-            <li>${site.addressLines.map(esc).join('<br />')}</li>
+            <li>${emailMarkup(site)}</li>
+            <li>${phoneMarkup(site)}</li>
+            <li>${esc(site.address)}</li>
             ${site.socials.map((s) => `<li><a href="${esc(s.href)}" rel="noopener">${esc(s.label)}</a></li>`).join('')}
           </ul>
         </div>
       </div>
       <div class="footer__bottom">
-        <span>© ${new Date().getFullYear()} ${esc(site.legal)}${content.isDemo ? ' — demo build' : ''}</span>
-        <span>${esc(site.studioNote)}</span>
+        <span>© ${new Date().getFullYear()} ${esc(site.name)}</span>
+        <span>${esc(site.footerNote)}</span>
         <nav aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a></nav>
       </div>
     </div>
@@ -173,14 +198,20 @@ export function shell(content, page) {
     page: pageName = '',
     path: pagePath = '/',
   } = page
-  const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`
-  const desc = description || site.description
+  const seo = site.seo || {}
+  const template = seo.titleTemplate || '%s — ' + site.name
+  const fullTitle = title ? template.replace('%s', title) : seo.homeTitle || `${site.name} — ${site.tagline}`
+  const desc = description || seo.defaultDescription || site.description
   const canonical = `${content.siteUrl}${pagePath}`
   const themeTokens = content.design?.themes?.[theme] || {}
   const themeColor = themeTokens.bg || '#29231F'
   const showreel = site.showreel || {}
-  const ogImage = absoluteUrl(content.siteUrl, page.ogImage || posterUrl(showreel.poster))
-  const noindex = Boolean(page.noindex || content.isDemo)
+  const defaultOg = imageUrl(seo.defaultImage, 1200)
+  const ogImage = absoluteUrl(content.siteUrl, page.ogImage || defaultOg || posterUrl(showreel.poster))
+  // Indexing is decided at build time from the deployment environment: Vercel
+  // production builds are indexable, preview and local builds are not, and the
+  // 404 page is never indexed.
+  const noindex = Boolean(page.noindex || !content.indexing)
   const robots = noindex ? 'noindex, nofollow' : 'index, follow'
   const themeJson = esc(JSON.stringify(content.design?.themes || {}))
 

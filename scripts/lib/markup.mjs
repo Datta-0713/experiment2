@@ -1,43 +1,33 @@
 // HTML + media helpers shared by every template. Image objects are the
-// normalised shape produced by scripts/lib/content/{fixture,sanity}.mjs.
+// normalised shape produced by scripts/lib/content/resolve.mjs.
+import { isKnownInternalRoute } from './content/validate.mjs'
+
 export const esc = (s = '') =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-export const srcset = (id, ext, widths) => widths.map((w) => `/media/photos/${id}-${w}.${ext} ${w}w`).join(', ')
-
-const DEFAULT_WIDTHS = [1600, 1000, 640]
-
-// Hotspot coordinates are numbers in [0, 1]; keep a valid 0 (zero is a real
-// focal point) and only fall back to the centre when the value is missing or
-// not a finite number.
-function focal(value) {
-  const n = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN
-  return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0.5
+// Contact details shipped as placeholders must never become working links.
+export const isPlaceholderEmail = (email = '') => /(^|@)[^@]*\.example$/i.test(String(email).trim())
+export const isPlaceholderPhone = (phone = '') => {
+  const digits = String(phone).replace(/\D/g, '')
+  if (!digits) return true
+  return /^0+$/.test(digits.replace(/^91/, '')) || digits.length < 6
 }
 
-/** Sanity image CDN URL: auto=format, fit=max, sensible width; optional focal crop. */
-export function imageUrl(img, targetWidth, { aspect } = {}) {
+function variants(img, type) {
+  const list = img?.srcset?.[type]
+  return Array.isArray(list) ? list.filter((v) => v && Number(v.w) > 0 && v.url) : []
+}
+
+/** Pick the best URL for a target width from the stored variants, falling back to the asset URL. */
+export function imageUrl(img, targetWidth) {
   if (!img) return ''
-  if (img.source === 'fixture-photo') {
-    const widths = [...(img.widths || [])].sort((a, b) => b - a)
-    const wanted = Number(targetWidth) || widths[0] || 640
-    const pick = widths.find((w) => w <= wanted) || widths[widths.length - 1] || wanted
-    return `/media/photos/${img.id}-${pick}.webp`
+  const list = [...variants(img, 'webp')].sort((a, b) => b.w - a.w)
+  const wanted = Number(targetWidth) || 0
+  if (list.length) {
+    const pick = (wanted && list.find((v) => v.w <= wanted)) || list[list.length - 1]
+    return pick.url
   }
-  if (img.source === 'local') return img.url || ''
-  if (img.source === 'sanity') {
-    const base = String(img.url || '').split('?')[0]
-    const cap = Number(img.width) || Number(targetWidth) || 1600
-    const w = Math.max(1, Math.min(Math.round(Number(targetWidth) || cap), cap))
-    if (aspect && img.hotspot) {
-      const h = Math.max(1, Math.round(w / aspect))
-      const fx = focal(img.hotspot.x).toFixed(4)
-      const fy = focal(img.hotspot.y).toFixed(4)
-      return `${base}?auto=format&fit=crop&w=${w}&h=${h}&q=80&crop=focalpoint&fp-x=${fx}&fp-y=${fy}`
-    }
-    return `${base}?auto=format&fit=max&w=${w}&q=80`
-  }
-  return ''
+  return img.url || ''
 }
 
 /** URL for a video poster image at a sensible size. */
@@ -48,26 +38,17 @@ export function posterUrl(img) {
 }
 
 function widthCandidates(img, requested) {
-  if (img.source === 'fixture-photo') {
-    const available = img.widths || []
-    const ws = (requested || []).filter((w) => available.includes(w))
-    return ws.length ? ws : [...available]
-  }
-  if (img.source === 'sanity') {
-    const source = requested?.length ? requested : img.widths?.length ? img.widths : DEFAULT_WIDTHS
-    const cap = Number(img.width) || Number(source[0]) || 1600
-    const list = [...new Set(source.map((w) => Math.max(1, Math.min(Math.round(w), cap))))].sort((a, b) => b - a)
-    return list.length ? list : [cap]
-  }
-  return []
+  const available = variants(img, 'webp')
+  if (!available.length) return []
+  const ws = available.map((v) => v.w)
+  const wanted = (requested || []).filter((w) => ws.includes(w))
+  return (wanted.length ? wanted : ws).sort((a, b) => b - a)
 }
 
 /**
  * Responsive <picture> for a normalised image object.
  * `className` styles the <picture> wrapper; `cls` goes on the <img>.
- * `aspect` is the rendered width/height ratio (number, e.g. `4 / 3`), passed
- * to the Sanity CDN for every candidate and the fallback so hotspot framing is
- * applied consistently.
+ * `widths` narrows the emitted candidates to widths that exist in the library.
  */
 export function photo(img, opts = {}) {
   if (!img) return ''
@@ -79,27 +60,30 @@ export function photo(img, opts = {}) {
     widths,
     priority = false,
     className = '',
-    aspect,
   } = opts
   const wrapAttr = className ? ` class="${esc(className)}"` : ''
   const imgAttr = cls ? ` class="${esc(cls)}"` : ''
   const loadingAttrs = `loading="${priority ? 'eager' : loading}" decoding="async"${priority ? ' fetchpriority="high"' : ''}`
   const dims = Number(img.width) > 0 && Number(img.height) > 0 ? ` width="${img.width}" height="${img.height}"` : ''
 
-  if (img.source === 'fixture-photo') {
-    const list = widthCandidates(img, widths)
-    const fallback = list[list.length - 1]
-    return `<picture${wrapAttr}><source type="image/avif" srcset="${srcset(img.id, 'avif', list)}" sizes="${esc(sizes)}"><img${imgAttr} src="/media/photos/${img.id}-${fallback}.webp" srcset="${srcset(img.id, 'webp', list)}" sizes="${esc(sizes)}"${dims} alt="${esc(alt)}" ${loadingAttrs}></picture>`
+  const list = widthCandidates(img, widths)
+  if (!list.length) {
+    return `<picture${wrapAttr}><img${imgAttr} src="${esc(img.url || '')}"${dims} alt="${esc(alt)}" ${loadingAttrs}></picture>`
   }
 
-  if (img.source === 'sanity') {
-    const list = widthCandidates(img, widths)
-    const fallback = list[list.length - 1]
-    const set = list.map((w) => `${imageUrl(img, w, { aspect })} ${w}w`).join(', ')
-    return `<picture${wrapAttr}><img${imgAttr} src="${esc(imageUrl(img, fallback, { aspect }))}" srcset="${esc(set)}" sizes="${esc(sizes)}"${dims} alt="${esc(alt)}" ${loadingAttrs}></picture>`
+  const setFor = (type) => {
+    const byWidth = new Map(variants(img, type).map((v) => [v.w, v.url]))
+    return list
+      .filter((w) => byWidth.has(w))
+      .map((w) => `${byWidth.get(w)} ${w}w`)
+      .join(', ')
   }
-
-  return `<picture${wrapAttr}><img${imgAttr} src="${esc(img.url || '')}"${dims} alt="${esc(alt)}" ${loadingAttrs}></picture>`
+  const webpSet = setFor('webp')
+  const avifSet = setFor('avif')
+  const fallback = list[list.length - 1]
+  const fallbackUrl = variants(img, 'webp').find((v) => v.w === fallback)?.url || img.url || ''
+  const source = avifSet ? `<source type="image/avif" srcset="${esc(avifSet)}" sizes="${esc(sizes)}" />` : ''
+  return `<picture${wrapAttr}>${source}<img${imgAttr} src="${esc(fallbackUrl)}"${webpSet ? ` srcset="${esc(webpSet)}"` : ''} sizes="${esc(sizes)}"${dims} alt="${esc(alt)}" ${loadingAttrs} /></picture>`
 }
 
 /** Mixed heading parts: [{text, hand?, em?}] from CMS line fields. */
@@ -110,6 +94,44 @@ export function renderParts(parts = []) {
       if (part?.hand) return `<span class="hand">${value}</span>`
       if (part?.em) return `<em>${value}</em>`
       return value
+    })
+    .join('')
+}
+
+/** Plain paragraphs from a list of strings (CMS rich text is stored as plain text). */
+export function paragraphs(list = []) {
+  return (Array.isArray(list) ? list : [])
+    .filter((p) => typeof p === 'string' && p.trim())
+    .map((p) => `<p>${esc(p)}</p>`)
+    .join('')
+}
+
+// An inline link written as [label](/path/) inside CMS copy, e.g. the privacy
+// page's "use the [contact form](/contact/)". Only label and target are
+// matched; anything outside the match stays plain escaped text.
+const INLINE_LINK = /\[([^\]\n]{1,80})\]\(([^()\s]{1,200})\)/g
+
+/**
+ * Paragraphs whose text may contain internal links in `[label](/path/)` form.
+ * A link is rendered only when the target is a known static route (optionally a
+ * known project or service when slug sets are passed); every other target —
+ * external URLs, protocol-relative paths, `javascript:` and the like — is left
+ * as literal text. Labels are always escaped.
+ */
+export function linkedParagraphs(list = [], { projectSlugs = new Set(), serviceSlugs = new Set() } = {}) {
+  return (Array.isArray(list) ? list : [])
+    .filter((p) => typeof p === 'string' && p.trim())
+    .map((p) => {
+      let html = ''
+      let last = 0
+      for (const match of p.matchAll(INLINE_LINK)) {
+        const [whole, label, href] = match
+        if (!isKnownInternalRoute(href, projectSlugs, serviceSlugs)) continue
+        html += esc(p.slice(last, match.index)) + `<a href="${esc(href)}">${esc(label)}</a>`
+        last = match.index + whole.length
+      }
+      html += esc(p.slice(last))
+      return `<p>${html}</p>`
     })
     .join('')
 }

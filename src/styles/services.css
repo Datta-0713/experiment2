@@ -125,6 +125,9 @@
   justify-content: space-between;
   gap: 1.25rem;
   padding: clamp(0.5rem, 1.4vw, 1.25rem) clamp(0.5rem, 1.4vw, 1.25rem) clamp(0.5rem, 1.4vw, 1.25rem) 0;
+  /* The row clips its overflow, so the display title sizes itself from this
+     column's width (cqw below) to keep long words like "Photography" whole. */
+  container-type: inline-size;
 }
 
 .svc-row__top {
@@ -142,7 +145,12 @@
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: clamp(1.75rem, 4vw, 3.75rem);
+  /* "PHOTOGRAPHY" in Syne 800 measures about 13x its font size, so 7.2cqw of
+     the column keeps the widest service name inside the row. The 1.25rem
+     floor applies only in very narrow containers (high browser zoom), where
+     the title stays readable and wraps rather than shrinking further. */
+  font-size: max(1.25rem, min(3.75rem, 7.2cqw));
+  overflow-wrap: break-word;
   line-height: 0.9;
   letter-spacing: -0.03em;
 }
@@ -251,13 +259,22 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.5rem;
+  /* The hero clips its overflow and long service names ("Photography") are
+     wider than the row at the old fixed size, so the title sizes itself from
+     this row's width (cqw below). */
+  container-type: inline-size;
 }
 
 .service-hero__title {
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: clamp(2.5rem, 8vw, 7.5rem);
+  /* "PHOTOGRAPHY" in Syne 800 measures about 13x its font size, so 7.6cqw of
+     the hero row keeps the longest service name whole on one line. The 1.25rem
+     floor applies only in very narrow containers (high browser zoom), where
+     the title stays readable and wraps rather than shrinking further. */
+  font-size: max(1.25rem, min(7.5rem, 7.6cqw));
+  overflow-wrap: break-word;
   line-height: 0.82;
   letter-spacing: -0.04em;
 }
@@ -488,14 +505,14 @@
 
 @media (max-width: 991px) {
   .svc-index__head {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     align-items: start;
     padding-top: clamp(5rem, 12vh, 7rem);
   }
 
   .svc-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
     margin-bottom: 1.25rem;
     top: calc(var(--nav-h) + 0.75rem);
@@ -522,7 +539,7 @@
   }
 
   .service-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .service-aside {
@@ -542,6 +559,6 @@
   }
 
   .service-deliverables {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

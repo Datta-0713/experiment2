@@ -108,44 +108,6 @@
   line-height: 1.5;
 }
 
-.hero__scroll {
-  position: absolute;
-  bottom: clamp(6rem, 15vh, 9rem);
-  right: clamp(1rem, 4vw, 4rem);
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  writing-mode: vertical-rl;
-  font-size: var(--fs-tiny);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.hero__scroll::after {
-  content: '';
-  width: 1px;
-  height: 34px;
-  background: currentColor;
-  animation: scroll-cue 2.4s var(--ease) infinite;
-  transform-origin: top;
-}
-
-@keyframes scroll-cue {
-  0% {
-    transform: scaleY(0);
-    opacity: 0;
-  }
-  35% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scaleY(1);
-    opacity: 0;
-  }
-}
-
 .hero__wordmark {
   position: absolute;
   z-index: 3;
@@ -359,6 +321,9 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 1rem;
+  /* The card clips its overflow, so the display title sizes itself from this
+     column's width (cqw below) to keep long words like "Photography" whole. */
+  container-type: inline-size;
 }
 
 .svc-card__top {
@@ -376,7 +341,9 @@
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: clamp(1.75rem, 3.6vw, 3.25rem);
+  /* "PHOTOGRAPHY" in Syne 800 measures about 13x its font size, so 7.4cqw of
+     the card body keeps the widest service name inside the clipped card. */
+  font-size: min(3.25rem, 7.4cqw);
   line-height: 0.92;
   letter-spacing: -0.025em;
 }
@@ -516,6 +483,13 @@
   font-size: var(--fs-tiny);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stat__body {
+  margin: 0.3rem 0 0;
+  font-size: var(--fs-tiny);
+  line-height: 1.45;
   color: var(--muted);
 }
 
@@ -786,7 +760,7 @@
   color: var(--accent);
 }
 
-/* testimonial carousel */
+/* studio notes carousel */
 .quote {
   margin-top: clamp(2.5rem, 6vw, 4.5rem);
   border-top: 1px solid var(--line);
@@ -800,6 +774,15 @@
 .quote__body {
   position: relative;
   min-height: clamp(10rem, 22vw, 14rem);
+}
+
+.quote__eyebrow {
+  margin-bottom: 0.7rem;
+  color: var(--accent);
+}
+
+.quote__who [hidden] {
+  display: none;
 }
 
 .quote__mark {
@@ -921,6 +904,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
   gap: clamp(1.5rem, 3.5vw, 3rem);
   align-items: center;
+  /* Query container for the heading size below. */
+  container-type: inline-size;
 }
 
 .studios-promo__eyebrow {
@@ -935,7 +920,10 @@
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: clamp(2rem, 4.6vw, 4.5rem);
+  /* "PHOTOGRAPHY," in Syne 800 measures about 13.1x its font size; capping at
+     7.4cqw of the panel keeps that word inside the clipped panel on phones,
+     while the clamp still governs tablet and desktop widths. */
+  font-size: min(clamp(2rem, 4.6vw, 4.5rem), 7.4cqw);
   line-height: 0.88;
   letter-spacing: -0.03em;
 }
@@ -998,13 +986,18 @@
 .cta {
   border-top: 1px solid var(--line);
   padding-top: clamp(3rem, 8vh, 6rem);
+  /* Query container for the title size below. */
+  container-type: inline-size;
 }
 
 .cta__title {
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: clamp(2.35rem, 7.4vw, 7.25rem);
+  /* "SOMETHING" in Syne 800 measures about 10.2x its font size; capping at
+     8.9cqw keeps that word inside the viewport on narrow phones, while the
+     clamp still governs tablet and desktop widths. */
+  font-size: min(clamp(2.35rem, 7.4vw, 7.25rem), 8.9cqw);
   line-height: 0.86;
   letter-spacing: -0.035em;
   max-width: 20ch;
@@ -1176,6 +1169,9 @@
   flex-direction: column;
   gap: 0.4rem;
   font-size: var(--fs-small);
+  /* Long contact strings such as the email address wrap rather than poking
+     past the footer column. */
+  overflow-wrap: anywhere;
 }
 
 .footer__col a:hover {
@@ -1248,10 +1244,6 @@
     line-height: 1.04;
   }
 
-  .hero__scroll {
-    display: none;
-  }
-
   .hero__wordmark {
     position: static;
     text-align: left;
@@ -1260,9 +1252,76 @@
   }
 }
 
-/* Footer columns: four across is unreadable below tablet width, so the brand
-   takes a full row and the link columns pair up. */
+/* Tablet hero (two columns): the eyebrow line is wider than the half-width
+   column, so let it span the whole column and wrap instead of spilling past
+   the viewport edge. */
+@media (max-width: 991px) and (min-width: 769px) {
+  .hero__eyebrow {
+    left: 0;
+    right: 0;
+    transform: none;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* Phones: two-column bands leave each half too narrow to read — the closing
+   email was cut off and the studio promo heading overflowed its panel — so
+   those sections stack into one column. */
 @media (max-width: 768px) {
+  .about,
+  .why__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* minmax(0, 1fr) rather than 1fr: a bare 1fr never shrinks below its widest
+     word, so the heading would still spill out of the clipped panel. */
+  .cta__grid,
+  .studios-promo__panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cta__grid {
+    align-items: start;
+  }
+
+  .studios-promo__media {
+    order: -1;
+  }
+}
+
+/* The three approach points ("01 — Clear direction" …) are too wide for three
+   columns on a phone; stack them as number + text rows. */
+@media (max-width: 640px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+
+  .stats > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.85rem;
+    align-items: baseline;
+  }
+
+  .stat__num {
+    grid-row: span 2;
+  }
+
+  .stat__label {
+    margin-top: 0;
+  }
+
+  .stat__body {
+    margin-top: 0.15rem;
+  }
+}
+
+/* Footer columns: four across squeezes the contact column below tablet width
+   (the email address no longer fits), so the brand takes a full row and the
+   link columns pair up. */
+@media (max-width: 991px) {
   .footer__top {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem 1.25rem;
@@ -1288,7 +1347,7 @@
    still becomes the card backdrop and the copy sits over a legibility wash. */
 @media (max-width: 768px) {
   .svc-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     height: min(62svh, 32rem);
   }
 
@@ -1315,9 +1374,4 @@
     grid-row: 1;
     gap: 0.75rem;
   }
-}
-
-.quote__note {
-  margin-top: 0.9rem;
-  max-width: 48ch;
 }

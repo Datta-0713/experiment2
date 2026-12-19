@@ -1,10 +1,7 @@
-import { photo, icon, esc } from '../lib/markup.mjs'
-import { renderPortableText } from '../lib/rich-text.mjs'
+import { photo, icon, esc, paragraphs } from '../lib/markup.mjs'
 import { videoPlayer, ctaBlock } from './partials.mjs'
 
 const gClasses = ['g-a', 'g-b', 'g-c', 'g-d', 'g-e']
-// Rendered aspect ratios for the gallery grid classes (see project.css).
-const gAspects = [16 / 10, 3 / 4, 4 / 5, 16 / 9, 21 / 9]
 
 export function projectPage(content, p) {
   const list = content.projects
@@ -19,7 +16,6 @@ export function projectPage(content, p) {
             photo(img, {
               sizes: '(max-width: 991px) 100vw, 60vw',
               widths: [1600, 1000],
-              aspect: 4 / 5,
               priority: i === 0,
               cls: i === 0 ? 'is-active' : '',
             }),
@@ -35,11 +31,9 @@ export function projectPage(content, p) {
         <div class="project-thumbs" role="group" aria-label="Project images">
           ${p.hero
             .map(
-              (
-                img,
-                i,
-              ) => `<button type="button" data-project-thumb="${i}" aria-pressed="${i === 0}" aria-label="Show image ${i + 1} of ${p.hero.length}">
-              ${photo(img, { sizes: '12vw', widths: [640], alt: '', aspect: 4 / 3 })}
+              (img, i) =>
+                `<button type="button" data-project-thumb="${i}" aria-pressed="${i === 0}" aria-label="Show image ${i + 1} of ${p.hero.length}">
+              ${photo(img, { sizes: '12vw', widths: [640], alt: '' })}
             </button>`,
             )
             .join('')}
@@ -49,7 +43,7 @@ export function projectPage(content, p) {
 
     <div class="shell">
       <dl class="project-meta">
-        <div><dt>Client</dt><dd class="value">${esc(p.client)}</dd></div>
+        <div><dt>Brand</dt><dd class="value">${esc(p.brand)}</dd></div>
         <div><dt>Services</dt><dd class="value">${esc(p.services.join(', '))}</dd></div>
         <div><dt>Location</dt><dd class="value">${esc(p.location)}</dd></div>
         <div><dt>Year</dt><dd class="value">${esc(p.year)}</dd></div>
@@ -58,7 +52,7 @@ export function projectPage(content, p) {
       <section class="project-intro" aria-labelledby="intro-title">
         <h2 class="project-intro__statement" id="intro-title" data-split>${esc(p.statement)}</h2>
         <div class="project-intro__copy">
-          ${renderPortableText(p.copy)}
+          ${paragraphs(p.copy)}
         </div>
       </section>
 
@@ -66,8 +60,8 @@ export function projectPage(content, p) {
         showEpk
           ? `<section class="project-media-block project-media-block--epk" aria-labelledby="epk-title">
         <div class="project-section-head">
-          <h2 id="epk-title"><span class="hand">EPK</span>On set</h2>
-          <span>Behind the scenes — ${esc(p.location)}</span>
+          <h2 id="epk-title"><span class="hand">Behind the scenes</span>On set</h2>
+          <span>From the shoot — ${esc(p.location)}</span>
         </div>
         ${videoPlayer(p.epkMedia)}
       </section>`
@@ -83,7 +77,7 @@ export function projectPage(content, p) {
           ${p.gallery
             .map(
               (img, i) =>
-                `<figure class="${gClasses[i % gClasses.length]}">${photo(img, { sizes: '(max-width: 991px) 90vw, 45vw', widths: [1600, 1000], aspect: gAspects[i % gAspects.length] })}</figure>`,
+                `<figure class="${gClasses[i % gClasses.length]}">${photo(img, { sizes: '(max-width: 991px) 90vw, 45vw', widths: [1600, 1000] })}</figure>`,
             )
             .join('')}
         </div>
@@ -94,7 +88,7 @@ export function projectPage(content, p) {
           ${videoPlayer(p.socialMedia)}
         </div>
         <div class="project-social__copy">
-          <p class="eyebrow">Social extension</p>
+          <p class="eyebrow">Social content</p>
           <h2 id="social-title">Made to travel without losing the idea.</h2>
           <p>${esc(p.social)}</p>
           <div class="project-social__stats">
@@ -111,12 +105,12 @@ export function projectPage(content, p) {
             <span class="project-next__label">Next project</span>
             <p class="project-next__title">${esc(next.title)}</p>
           </div>
-          <div class="project-next__media">${photo(next.cover, { sizes: '12vw', widths: [640], aspect: 4 / 3 })}</div>
+          <div class="project-next__media">${photo(next.cover, { sizes: '12vw', widths: [640] })}</div>
         </div>
       </div>
     </a>
   </article>
-  ${ctaBlock(content, { title: 'Need something like this?', hand: 'Your turn' })}`
+  ${ctaBlock(content)}`
 }
 
 export { icon }

@@ -1,3 +1,4 @@
+// Seed for the `navigation` part of site_settings.
 export const NAV_LINKS = [
   { label: 'Work', href: '/work/', mega: 'work' },
   { label: 'Services', href: '/services/', mega: 'services' },
@@ -21,11 +22,11 @@ export const FOOTER_COLUMNS = [
   {
     title: 'Services',
     links: [
-      { label: 'Key Art', href: '/services/key-art/' },
-      { label: 'Social Campaigns', href: '/services/social-campaigns/' },
-      { label: 'Unit Stills', href: '/services/unit/' },
-      { label: 'EPK', href: '/services/epk/' },
-      { label: 'Editorial', href: '/services/editorial/' },
+      { label: 'Campaign Photography', href: '/services/key-art/' },
+      { label: 'Social Content', href: '/services/social-campaigns/' },
+      { label: 'On-set Stills', href: '/services/unit/' },
+      { label: 'Short Films & Interviews', href: '/services/epk/' },
+      { label: 'Editorial Photography', href: '/services/editorial/' },
     ],
   },
 ]

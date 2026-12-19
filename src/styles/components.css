@@ -346,15 +346,21 @@ html.has-cursor .cursor {
   text-transform: uppercase;
 }
 
-/* Honest contact form: link to the prepared email draft */
-.form__status-link {
-  color: var(--fg);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* Honeypot: hidden from people and assistive tech, still filled in by bots. */
+.field--hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.form__status-link:hover,
-.form__status-link:focus-visible {
-  color: var(--accent);
+.contact-form .pill[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.contact-form[aria-busy='true'] {
+  cursor: progress;
 }

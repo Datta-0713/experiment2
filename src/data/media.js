@@ -1,7 +1,7 @@
-// Fixture video library. In Sanity mode each project, the showreel and the
-// home zoom clip resolve to their own uploaded file assets instead of these
-// local paths. Credits for the originals live in media-credits.json /
-// public/media/video/sources.json and ASSET-CREDITS.md.
+// Seed source for the video library: `npm run seed` uploads these files to
+// Supabase Storage and writes media_assets rows pointing at them. The public
+// site only ever reads the database; nothing here is served or imported at
+// runtime. Credits for the originals live in ASSET-CREDITS.md.
 export const VIDEOS = {
   showreel: {
     key: 'showreel',

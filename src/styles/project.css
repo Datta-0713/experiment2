@@ -40,13 +40,22 @@
   justify-content: space-between;
   gap: 1.5rem;
   padding: clamp(1.5rem, 4vh, 3rem) var(--gutter) clamp(1rem, 3vh, 1.75rem) 0;
+  /* Query container for the title size above. */
+  container-type: inline-size;
 }
 
 .project-hero__title {
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: clamp(2rem, 4.6vw, 4.5rem);
+  /* Long titles ("COPPERFIELD", "HARBOR LANE") in Syne 800 measure up to about
+     12.6x their font size; capping at 7.4cqw of the side column keeps the
+     longest title inside it on phones, while the clamp governs wider screens.
+     The 1.25rem floor only applies in very narrow containers (high browser
+     zoom), where the title then stays readable and wraps instead of shrinking
+     with the container; at normal phone widths the cqw cap is larger. */
+  font-size: max(1.25rem, min(clamp(2rem, 4.6vw, 4.5rem), 7.4cqw));
+  overflow-wrap: break-word;
   line-height: 0.86;
   letter-spacing: -0.035em;
 }
@@ -368,7 +377,7 @@
 
 @media (max-width: 991px) {
   .project-hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
     gap: 1.25rem;
   }
@@ -391,7 +400,7 @@
 
   .project-intro,
   .project-social {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .gallery-grid {

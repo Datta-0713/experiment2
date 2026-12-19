@@ -2,7 +2,7 @@
   "name": "form-and-field",
   "private": true,
   "version": "1.0.0",
-  "description": "FORM & FIELD — independent creative production studio site (original build)",
+  "description": "FORM & FIELD — creative production studio website with a Supabase-backed CMS",
   "type": "module",
   "engines": {
     "node": "22.x"
@@ -12,6 +12,8 @@
     "dev": "npm run pages && vite",
     "build": "npm run pages && vite build",
     "preview": "vite preview",
+    "seed": "node scripts/seed-supabase.mjs",
+    "test": "node --test tests/",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -26,6 +28,7 @@
   },
   "dependencies": {
     "@barba/core": "^2.10.3",
+    "@vercel/functions": "^4.0.4",
     "gsap": "^3.15.1",
     "lenis": "^1.3.30"
   }
